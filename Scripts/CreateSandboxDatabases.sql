@@ -28,10 +28,10 @@
    ========================================================================== */
 SET NOCOUNT ON;
 
-DECLARE @SourceDatabase     sysname       = N'northwind_dev';  -- your database on this server, OR leave empty and use the next line
+DECLARE @SourceDatabase     sysname       = N'';  -- your database on this server, OR leave empty and use the next line
 DECLARE @SourceBackupFile   nvarchar(400) = N'';  -- the exact file name, e.g. N'AdventureWorks2016.bak' (in the default backup folder) or N'D:\Backups\Sales.bak', as this server sees it
-DECLARE @Prefix             sysname       = N'NorthwindFW';                    -- 'Sales' gives Sales_Dev, Sales_Test ...
-DECLARE @BaselineBackupFile nvarchar(400) = N'NorthwindFW_FlywayBaseline.bak'; -- a file name alone goes in the server's default backup folder
+DECLARE @Prefix             sysname       = N'<Prefix>';                       -- 'Sales' gives Sales_Dev, Sales_Test ...
+DECLARE @BaselineBackupFile nvarchar(400) = N'<Prefix>_FlywayBaseline.bak'; -- a file name alone goes in the server's default backup folder
 
 DECLARE @TempSource   sysname       = @Prefix + N'_FlywayTempSource',
         @Clone        sysname       = @Prefix + N'_FlywayStructureCopy',
