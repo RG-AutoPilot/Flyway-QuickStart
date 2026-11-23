@@ -25,9 +25,8 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    - old Flyway, or not signed in
    - an unquoted dotted argument in PowerShell
    - a database or file name that's slightly off: sample names carry a year, such as `AdventureWorks2022`
-   - a login that can't create or restore databases
    - a backup path the SQL Server can't read: `backupFilePath` and `@SourceBackupFile` are paths on the server, not on the user's PC, and the SQL Server service account must be able to read them
-   - a login that can't restore databases (Flyway restores the baseline into shadow, Check and Build)
+   - a login that can't create or restore databases (Flyway restores the baseline into shadow, Check and Build)
 3. **Route by symptom.** Open the file; don't answer from memory.
 
    | Symptom | Look in |

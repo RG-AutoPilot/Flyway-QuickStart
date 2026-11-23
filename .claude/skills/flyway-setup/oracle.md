@@ -6,6 +6,8 @@ Read this alongside `SKILL.md` when the user is on Oracle. The flow is the same;
 
 ## Databases (SKILL.md steps 3 and 5)
 
+**Sandbox server**, instead of SKILL.md's question: "Which Oracle database should the sandbox go on? Pick one where you, or a DBA, can create and drop pluggable databases. Oracle Database Free on your own machine is ideal, and free; a dev/test instance is fine too. Never production. What's its host name and port?" The default port is 1521. Don't ask about Windows sign-in: Oracle logins always go through Flyway Desktop.
+
 Redgate recommends one pluggable database (PDB) per environment, each holding the same schema: `<NAME>_DEV`, `_TEST`, `_PROD`, `_SHADOW`, `_CHECK` and `_BUILD`.
 - Creating PDBs needs a DBA, or an instance they own; Oracle Database Free works for a local sandbox.
 - Start with one schema. The user that connects to Dev must own that schema.

@@ -134,7 +134,7 @@ For private or internal repositories:
         run: |
           echo "$PERMIT_B64" | base64 --decode > "$RUNNER_TEMP/permit.dat"
           echo "FLYWAY_OFFLINE_PERMIT_PATH=$RUNNER_TEMP/permit.dat" >> "$GITHUB_ENV"
-      - run: flyway version   # expect Enterprise in the banner
+      - run: flyway --version   # expect Enterprise in the banner
         shell: bash
 ```
 
@@ -157,7 +157,7 @@ GitHub-hosted runners can't reach a private SQL Server, so those jobs run on sel
 - **Linux: Kerberos.** Put `integratedSecurity=true` and `authenticationScheme=JavaKerberos` in the URL, and set `kerberosConfigFile` and `sqlserver.kerberos.login.file`. Keep the keytab as a base64 secret decoded to `$RUNNER_TEMP`. Clock skew and reaching the key distribution center are the usual failures. Otherwise use SQL logins.
 - **One identity per runner.** Read-only and deploy identities under integrated authentication need two runners, two service accounts and two runner groups.
 - **Groups, labels, isolation.** Restrict production-capable runner groups to the repositories (on Enterprise, the workflows) that deploy, and select them with `runs-on: [self-hosted, windows, <runner-label>]`. Environment secrets on a self-hosted runner are only as private as the runner, so prefer `--ephemeral` runners.
-- **Network.** Outbound HTTPS to GitHub, TCP to the SQL Server port, `encrypt=true` and certificate trust per your policy (file 23). Add `errorOverrides = ["S0001:0:I-"]` so `PRINT` output reports as information. New Desktop SQL Server projects include it by default (from version 11.10.1), and `deploy` honours it from engine 11.13, so state-based releases handle `PRINT` too. The format is `STATE:CODE:BEHAVIOUR` (`D`, `I`, `W`, `E`; the `-` suffix hides the original state and code; `*` matches any). It can't be combined with `batch = true`: Flyway fails fast. Don't use it to hide real errors.
+- **Network.** Outbound HTTPS to GitHub, TCP to the SQL Server port, `encrypt=true` and certificate trust per your policy (file 23). Add `errorOverrides = ["S0001:0:I-"]` so `PRINT` output reports as information. New Desktop SQL Server projects include it by default, and current engines honour it in `deploy` too, so state-based releases handle `PRINT` as well. The format is `STATE:CODE:BEHAVIOUR` (`D`, `I`, `W`, `E`; the `-` suffix hides the original state and code; `*` matches any). It can't be combined with `batch = true`: Flyway fails fast. Don't use it to hide real errors.
 - **PowerShell steps.** If you call the CLI from `shell: pwsh` or `shell: powershell` steps instead of the actions:
   - Quote every argument that contains a dot, such as `"-check.failOnDrift=true"`. PowerShell can split it, and Flyway then reports "Invalid argument: -check". For a JDBC URL with `;` or `&`, use `-url='"jdbc:..."'`.
   - Check `$LASTEXITCODE` after each Flyway call and treat any non-zero value as failure. Branch only on 35 (licensing); from engine 12.9.0 other codes can be derived from the error code.
@@ -576,7 +576,7 @@ File 11's design carries over unchanged; only the syntax differs. Redgate's GitH
 
 - **Secret variables.** Secret variables, including those from a variable group, aren't exported to steps automatically. Map each one into the `env:` of every step that runs Flyway. Use separate variable groups for the read-only check account and the deploy account.
 - **Licensing.** `FLYWAY_EMAIL` and `FLYWAY_TOKEN` as secret variables mapped into `env:`, or an offline permit through `FLYWAY_OFFLINE_PERMIT_PATH` (section 7). Never run `flyway auth` in a pipeline.
-- **Install.** Preinstall the pinned Redgate command line on self-hosted Windows agents, or use the pinned `redgate/flyway` image. A Linux tarball download step doesn't suit Windows agents. Print `flyway version` first in every job.
+- **Install.** Preinstall the pinned Redgate command line on self-hosted Windows agents, or use the pinned `redgate/flyway` image. A Linux tarball download step doesn't suit Windows agents. Print `flyway --version` first in every job.
 - **Docker images.** The `-azure` image variants have no entrypoint, so each command must start with `flyway`. The standard `redgate/flyway` image's entrypoint is `flyway`, so a CI step that needs a shell in it overrides the entrypoint (for example `entrypoint: [""]`, where the CI system supports that).
 - **Pipeline outputs.** Plain CLI steps have no action outputs such as `migrations-applied`. `-outputType=json` on `migrate` gives `migrationsExecuted`, `targetSchemaVersion` and a `migrations[]` list to read instead; other commands' JSON schemas are on each command's page. From engine 13.2.0 its timestamps carry a UTC offset (file 13).
 - **Approvals.** Make the production deploy a `deployment` job that names an Azure DevOps environment, and add an approval check to that environment in Azure DevOps. The check lives outside the YAML, so editing the pipeline can't remove it, which is the same reasoning as file 11, section 8. `ManualValidation@0` in an agentless job is the alternative the repository's shipped pipelines use; it's defined in the YAML itself. Serialize deployments per database, for example with an exclusive lock check on the environment.
@@ -636,7 +636,7 @@ stages:
             displayName: Verify and unpack
           - pwsh: |
               Set-Location project
-              flyway version
+              flyway --version
               flyway check -drift "-environment=production" "-check.failOnDrift=true" "-reportFilename=$(Build.ArtifactStagingDirectory)/reports/production-drift"
               if ($LASTEXITCODE -ne 0) { throw "Drift check failed (exit $LASTEXITCODE)" }
             displayName: Drift gate (read-only)

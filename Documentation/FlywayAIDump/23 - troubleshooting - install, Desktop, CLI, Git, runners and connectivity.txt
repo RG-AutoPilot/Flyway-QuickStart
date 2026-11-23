@@ -240,13 +240,13 @@ The Flyway MCP server is preview. Registering it and choosing a toolset are in f
 
 | Symptom | Likely cause | Check | Fix |
 |---|---|---|---|
-| `flyway` isn't recognized when the AI tool starts the server | Flyway isn't on the `PATH` the tool sees | `flyway version` in a terminal | Add Flyway's folder to the `PATH` or use the full path in `command`. For GUI-launched tools on Windows, Redgate suggests `flyway.cmd` |
+| `flyway` isn't recognized when the AI tool starts the server | Flyway isn't on the `PATH` the tool sees | `flyway --version` in a terminal | Add Flyway's folder to the `PATH` or use the full path in `command`. For GUI-launched tools on Windows, Redgate suggests `flyway.cmd` |
 | The AI tool doesn't detect the server | The file isn't named exactly `.mcp.json` (not `mcp.json` or `.mcp.json.txt`), or isn't in the folder the tool started in | The file name with extensions shown; the tool's start folder | Rename or move it (Claude Code also takes `claude --mcp-config <path>`), then restart the tool |
 | Nothing happens, or tools return nothing | The session hasn't loaded a project | Ask for `load_project` and expect a workspace ID | Load the project first, every session |
 | Can't find `flyway.toml` | The path given isn't the project folder; Desktop may have created the project in a subfolder | Which folder holds `flyway.toml` (and `flyway.user.toml`)? | Pass the absolute path of that folder to `load_project` |
 | "error: No such environment", or missing `[flywayDesktop]` environments | `[flywayDesktop] developmentEnvironment` or `shadowEnvironment` is missing, or names an environment that isn't defined | The `[flywayDesktop]` block against the `[environments.*]` blocks | Set both keys and define both environments (file 20, section 6). A project with only one target and hand-written migrations can't use the `develop_*` toolsets |
 | Migration tools such as `generate_migrations` or `test_migrate` are missing | The server was started with `-mcp.toolsets=develop_state` | The `args` in `.mcp.json` | Use `develop_migrations` when migration generation is wanted (file 20) |
-| A tool named `create_before_pull_snapshot` isn't found | Renamed `create_schema_model_checkpoint` from engine 13.5.0 | `flyway version` | Use the new name |
+| A tool named `create_before_pull_snapshot` isn't found | Renamed `create_schema_model_checkpoint` from engine 13.5.0 | `flyway --version` | Use the new name |
 | A password appears in a TOML file after using Desktop's connection dialog | Desktop can write credentials into TOML | Which file holds it? | Keep logins only in the git-ignored `flyway.user.toml` and never commit it; pipelines use `${env.X}` from secrets (file 10) |
 
 Where the server keeps its files:

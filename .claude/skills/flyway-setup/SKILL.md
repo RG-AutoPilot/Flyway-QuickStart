@@ -18,6 +18,13 @@ How it fits together (explain only when it helps):
 **Right folder?** `AGENTS.md` and `flyway.toml` must be at the top of your working folder. If they're in a subfolder, stop and ask them to open that folder itself in their AI tool and say *start* again. Its instructions and the Flyway MCP server load from there, and every path in this playbook is relative to it.
 
 Read `Documentation/project-profile.md`, the `[environments.*]` in `flyway.toml`, `schema-model/` and `migrations/`.
+
+**Someone else's settings?** This folder may be a copy of another person's project. If `flyway.toml` already has environments, take the server from the development URL and compare it with this machine's name (`$env:COMPUTERNAME` on Windows, `hostname` on macOS and Linux; say first that you're checking the computer's name). `localhost`, `127.0.0.1` and `.` count as this machine. If it names another machine, don't assume either way. Ask: "This project already has settings for the server `<server>`, which isn't this computer. Are they yours, for example a dev/test server you use?
+1. Yes, they're mine, carry on
+2. No, start fresh (default)"
+- **1:** carry on as below.
+- **2:** say what you'll clear: the progress and choices in `project-profile.md`, the environments in `flyway.toml`, and the files in `schema-model/` and `migrations/`. They stay in the Git history. With their OK, set every phase back to "not started" and empty the choices and decision log. In `flyway.toml`, replace every `[environments.*]` section, and the comment block above them, with one line: `# ENVIRONMENTS - intentionally empty. Your AI assistant adds them with you during setup.` Step 5 replaces it later. Delete everything in `schema-model/` and `migrations/` except `.gitignore`. Then go to Welcome.
+
 - Fresh: go to Welcome.
 - Partway: welcome them back, say in one line what's done and what's next, ask to carry on. If the profile says they started from an existing project, carry on with "If they already have a Flyway project".
 - Invoked again mid-conversation: continue from the last unanswered question. Don't greet again.

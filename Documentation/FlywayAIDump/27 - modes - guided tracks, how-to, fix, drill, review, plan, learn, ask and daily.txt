@@ -119,7 +119,7 @@ Sandbox repo shortcut: in the Flyway Setup Sandbox repository, "start", "set up"
 
 Track S: Fast start. Goal 1: a green pull request check. Goal 2: a dry-run preview a DBA has read. Real `migrate` stays off. Don't move on until the step's check passes.
 - S1. Git works (04). Check: `where.exe git` returns one path; `git fetch` and a push to a throwaway branch work outside Flyway.
-- S2. Flyway signed in (04). Check: Desktop and `flyway version` show Enterprise.
+- S2. Flyway signed in (04). Check: Desktop and `flyway --version` show Enterprise.
 - S3. One project, one database, environments `development` and `build` only; `build` is a database you may wipe (10, 08). If the project is fresh, set these now; if configured, use what's there. Check: `flyway testConnection -environment=build` succeeds.
 - S4. A runner that reaches `build` and `test`, with `FLYWAY_EMAIL` and `FLYWAY_TOKEN` as secrets; self-hosted for on-premises SQL Server (12). Check: `flyway testConnection -environment=test` passes in a workflow (add `-configFiles=ci/test.toml` only if you keep per-environment files).
 - S5. Pull request workflow: set up Flyway, rebuild `build` from the migrations, `check -code` report-only (12, 13). Check: a pull request with one trivial migration turns the check green. Goal 1 done.
@@ -131,7 +131,7 @@ Track S: Fast start. Goal 1: a green pull request check. Goal 2: a dry-run previ
 Track A: Workstation and Git setup
 - A1. `where git` returns one path; `git status`, `git fetch`, `git push` work outside Flyway; authentication is standardized (04).
 - A2. Desktop can't reach github.com:443 through the proxy: clone with the Git CLI, open the local project (04, 23).
-- A3. Install Desktop and the CLI; sign in; `flyway version` runs (04).
+- A3. Install Desktop and the CLI; sign in; `flyway --version` runs (04).
 - A4. CI uses `FLYWAY_EMAIL` and `FLYWAY_TOKEN` (or an offline permit if air-gapped); agree the four account roles (04).
 - A5. Confirm paths to on-premises SQL Server and Azure SQL (04, 23).
 
