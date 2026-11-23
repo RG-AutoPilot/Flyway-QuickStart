@@ -11,6 +11,14 @@ Redgate recommends one pluggable database (PDB) per environment, each holding th
 - Start with one schema. The user that connects to Dev must own that schema.
 - Shadow, Check and Build stay empty, but the schema user must exist in each.
 
+## Sample database (SKILL.md step 3, option 4)
+
+Use Oracle's own **HR** sample schema (Oracle Database 19c and later) from https://github.com/oracle-samples/db-sample-schemas. Don't offer AdventureWorks on Oracle: it's a SQL Server backup.
+1. They download the latest release from https://github.com/oracle-samples/db-sample-schemas/releases/latest (the **Source code (zip)** file) and unzip it.
+2. Install HR in a PDB that is **not** one of the sandbox PDBs, for example the PDB that came with their Oracle install. That PDB becomes the source. Warn them first: if an `HR` schema already exists there, the script drops it and installs a fresh one.
+3. In SQLcl or SQL*Plus, from the `human_resources` folder, connected as a user who can create users (`SYSTEM` or `ADMIN`) to that PDB, they run `@hr_install.sql`. It asks for a password for the new `HR` user, which they type themselves and never share, and a tablespace (press Enter for the default).
+4. Carry on with Data Pump below, with `SCHEMAS=HR` and the source PDB as `<source service>`. The export is structure only, so HR's sample rows stay behind.
+
 ## Bring in their database with Data Pump (they run it; SKILL.md step 4)
 
 They need `expdp` and `impdp` on the machine they run them from (Oracle Instant Client Tools; see "Install Oracle Data Pump Tools" on the page above). Leave the password out of the command so Data Pump prompts for it. Never put it in a file.

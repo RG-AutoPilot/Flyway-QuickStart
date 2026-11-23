@@ -13,7 +13,9 @@ Cloud versions, EnterpriseDB, YugabyteDB and TimescaleDB follow the PostgreSQL n
 ## About your database (SKILL.md step 3)
 
 - **Sandbox server**, instead of SKILL.md's question: "Which PostgreSQL (or MySQL) server should the sandbox databases go on? Pick one where you can create and drop databases. A free local install on your own machine is ideal; a dev/test server is fine too. Never production. What's its host name and port, and which login will you use?" Default ports: 5432 (PostgreSQL), 3306 (MySQL). An admin login (`postgres` or `root`) keeps the restore simple.
-- **Your database:** the same four options, with a dump file in place of a `.bak`. Samples: Pagila's `pagila-schema.sql` is already a dataless backup for PostgreSQL. For MySQL, they install Sakila on the sandbox server with its own scripts, then use option 1.
+- **Your database:** the same four options, with a dump file in place of a `.bak`. For option 4, the samples are:
+  - **PostgreSQL: Pagila** (https://github.com/devrimgunduz/pagila). Its `pagila-schema.sql` holds the structure with no data, so it goes in as the dump file. Leave out `pagila-data.sql`. Before offering it, check what its README asks for: PostgreSQL 18 or later, the `pgvector` extension, and a superuser role called `postgres`. If their server can't meet those, say so plainly and offer their own database instead, or their Redgate SE.
+  - **MySQL: Sakila.** They download https://downloads.mysql.com/docs/sakila-db.zip and unzip it. In the `mysql` client on the sandbox server, they run only the structure script, `SOURCE <folder>/sakila-db/sakila-schema.sql;`, which sets up the `sakila` database with no rows. Leave out `sakila-data.sql`. Then use option 1 with `sakila` as the source database.
 - **Size:** in the question, use "thousands of objects, or references to other databases" as the examples.
 - **Names:** lowercase with underscores, `<name>_dev`, `_test`, `_prod`, `_shadow`, `_check` and `_build`. PostgreSQL folds unquoted names to lowercase, and lowercase avoids case trouble on MySQL too.
 

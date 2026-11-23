@@ -23,7 +23,7 @@ Handy replies at any point: **done**, **where am I**, **desktop** (download Flyw
 ## You'll need
 
 - Flyway Enterprise and a Redgate account. Your assistant can help install the Flyway command line. It can also download [Flyway Desktop](https://documentation.red-gate.com/fd/installers-172490864.html) for you and open your project in it.
-- Your database, on SQL Server, Oracle, PostgreSQL or MySQL. All four are fully guided, so you don't need SQL Server if yours is on one of the others. It can be on the sandbox server already, or a backup file (`.bak`, a Data Pump dump, or a schema-only dump). No database to hand? On SQL Server, the assistant can download Microsoft's AdventureWorks sample for you. On any other platform, the assistant tells you what Flyway supports there.
+- Your database, on SQL Server, Oracle, PostgreSQL or MySQL. All four are fully guided, so you don't need SQL Server if yours is on one of the others. It can be on the sandbox server already, or a backup file (`.bak`, a Data Pump dump, or a schema-only dump). No database to hand? The assistant walks you through a small sample: AdventureWorksLT on SQL Server, HR on Oracle, Pagila on PostgreSQL or Sakila on MySQL. On any other platform, the assistant tells you what Flyway supports there.
 - A sandbox server for your platform where you're an administrator. A free local install is ideal: SQL Server Developer Edition, PostgreSQL, MySQL or Oracle Database Free.
 - An AI assistant that can read this folder. If it can't run commands, it gives them to you to run.
 - For the optional pipeline: nothing yet. The assistant can help you install GitHub Actions, Azure DevOps, Jenkins or GitLab on your machine, or use the tool your team already has.
