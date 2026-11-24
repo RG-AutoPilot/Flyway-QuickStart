@@ -28,14 +28,14 @@ Cloud versions, EnterpriseDB, YugabyteDB and TimescaleDB follow the PostgreSQL n
 
 They need the command-line tools on the machine they run them from: `pg_dump` and `psql` come with PostgreSQL, and `mysqldump` and `mysql` with MySQL. If PowerShell doesn't recognise one, ask them for the folder it's installed in (for example `C:\Program Files\PostgreSQL\17\bin`) and give the command with the full path, starting `& "…\psql.exe"`. Don't search the machine. The tools ask for the password; never put it in a command or a file.
 
-Commands write to `backups/` in this folder, which is git-ignored. Use `-f` or `-r` for output files, never `>`: Windows PowerShell's `>` writes UTF-16, which the restore can't read.
+Commands write to `backups/` in this folder, which ships with the project; everything put in it is git-ignored. Use `-f` or `-r` for output files, never `>`: Windows PowerShell's `>` writes UTF-16, which the restore can't read.
 
 1. **The dataless backup.** "No data" means the dump holds table definitions, views and code, but no rows.
    - PostgreSQL: `pg_dump -h <source host> -p <port> -U <login> --schema-only --no-owner --no-privileges -f backups/<name>_schema.sql <source database>`
    - MySQL: `mysqldump -h <source host> -P <port> -u <login> -p --no-data --routines --events --triggers --set-gtid-purged=OFF -r backups/<name>_schema.sql <source database>` (MariaDB: leave out `--set-gtid-purged=OFF`)
    - `--no-owner --no-privileges` leave out the source's logins and grants, which the sandbox server won't have.
    - **They already have a dump:** a schema-only `.sql` file goes straight into `backups/`. A PostgreSQL custom-format dump (`.dump`, `.backup`) becomes a dataless script with `pg_restore --schema-only --no-owner --no-privileges -f backups/<name>_schema.sql <file>`. A plain dump with data: they restore it on the sandbox server their usual way first, then use option 1.
-2. **The script.** Fill in the values at the top of `Scripts/CreateSandboxDatabases-PostgreSQL.sql` or `Scripts/CreateSandboxDatabases-MySQL.sql` and tell them you did. Then ask them to run it in PowerShell in this folder:
+2. **The script.** PostgreSQL: fill in the name at the top of `Scripts/CreateSandboxDatabases-PostgreSQL.sql`. MySQL: replace every `<name>` in `Scripts/CreateSandboxDatabases-MySQL.sql`, including the comments (MySQL scripts can't hold a variable database name). Tell them you did. Then ask them to run it in PowerShell in this folder:
    - PostgreSQL: `psql -h <host> -p <port> -U <login> -d postgres -f Scripts/CreateSandboxDatabases-PostgreSQL.sql` (it may ask for the password again when it switches database)
    - MySQL: `mysql -h <host> -P <port> -u <login> -p -e "source Scripts/CreateSandboxDatabases-MySQL.sql"`
 
@@ -70,8 +70,10 @@ validateMigrationNaming = true
   buildEnvironment = "Check"
 
 [flywayDesktop]
+enableMigrations = true
 developmentEnvironment = "development"
 shadowEnvironment = "shadow"
+deploymentPlatform = "PowerShell"
 
   [flywayDesktop.generate]
   undoScripts = true
@@ -93,10 +95,34 @@ Then add the six environments. Shadow, Check and Build get `provisioner = "clean
   ```
   For `schemas`, read the dump in `backups/`: list each schema it creates (`CREATE SCHEMA` lines), plus `public` if it has objects there. Flyway keeps its history table in the first one.
 - **MySQL:** a schema is a database. So the URL names no database, and `schemas` names it, as in Redgate's AutoPilot for MySQL. The migrations Flyway writes don't name the schema, so the same script runs on each environment.
+  Each environment names its own database in `schemas`, so write all six out in full:
   ```toml
   [environments.development]
   url = "jdbc:mysql://<host>:3306"
   schemas = [ "<name>_dev" ]
+
+  [environments.shadow]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_shadow" ]
+  provisioner = "clean"
+
+  [environments.Check]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_check" ]
+  provisioner = "clean"
+
+  [environments.Build]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_build" ]
+  provisioner = "clean"
+
+  [environments.Test]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_test" ]
+
+  [environments.Prod]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_prod" ]
   ```
 
 Logins always go through Flyway Desktop: use the SQL login steps in `SKILL.md` step 5. Then run `flyway info -environment=development` to check the connection before going on. MySQL 8 sign-in errors:

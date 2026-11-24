@@ -3,4 +3,5 @@ support-report*.md
 reports/
 *.bak
 *.dmp
-backups/
+backups/*
+!backups/README.md

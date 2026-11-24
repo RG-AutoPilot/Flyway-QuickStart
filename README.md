@@ -60,7 +60,7 @@ Progress is saved in `Documentation/project-profile.md`, so you can stop and pic
 | `.claude/skills/` | The guided setup and troubleshooting playbooks |
 | `flyway.toml` | Flyway project settings. Your environments are added during setup |
 | `schema-model/`, `migrations/` | Empty until the setup fills them |
-| `Scripts/` | The create-databases scripts (SQL Server, PostgreSQL, MySQL) and the Flyway CLI installer |
+| `Scripts/` | The create-databases scripts (SQL Server, Oracle, PostgreSQL, MySQL) and the Flyway CLI installer |
 | `Rules/`, `sqlfluff.cfg`, `Filter.scpf` | Code-review rules and the comparison filter |
 | `pipelines/` | Optional pipelines, one folder per tool, each with a setup guide: GitHub Actions and Azure DevOps (based on Flyway AutoPilot), Jenkins, GitLab, and a script for any other tool |
 | `Documentation/` | The progress file and a Flyway reference library for your assistant |

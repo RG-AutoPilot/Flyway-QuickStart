@@ -24,16 +24,17 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    - wrong folder
    - old Flyway, or not signed in
    - an unquoted dotted argument in PowerShell
-   - a database or file name that's slightly off: sample names carry a year, such as `AdventureWorks2022`
-   - a backup path the SQL Server can't read: `backupFilePath` and `@SourceBackupFile` are paths on the server, not on the user's PC, and the SQL Server service account must be able to read them
-   - a login that can't create or restore databases (Flyway restores the baseline into shadow, Check and Build)
+   - a database, schema or file name that's slightly off (on SQL Server, sample names carry a year, such as `AdventureWorks2022`; Oracle names are uppercase; PostgreSQL and MySQL sandbox names are lowercase)
+   - a backup or dump the database server can't read. SQL Server: `backupFilePath` and `@SourceBackupFile` are paths on the server, not on the user's PC, and the SQL Server service account must be able to read them. Oracle: the `FLYWAY_DUMP` folder must exist on the database server. PostgreSQL and MySQL: the dump is read from `backups/` in this folder
+   - a login without the rights it needs: on SQL Server, one that can't create or restore databases (Flyway restores the baseline into shadow, Check and Build); on Oracle, a schema user missing `IMP_FULL_DATABASE` or rights on `FLYWAY_DUMP`; on PostgreSQL and MySQL, a non-admin login running the create-databases script
+   - the platform's own failure list first: `oracle.md` or `postgresql-mysql.md` in `.claude/skills/flyway-setup/`
 3. **Route by symptom.** Open the file; don't answer from memory.
 
    | Symptom | Look in |
    |---|---|
    | `migrate`, `validate`, checksum, failed or ignored migration, baseline mismatch, drift | Library file 22 |
    | Install, sign-in, licence, Git, Desktop, proxy, SQL Server connection, runner | Library file 23 (ignore its `testConnection` line) |
-   | Backup as Baseline, baseline script, restore | Library file 07; `Scripts/CreateSandboxDatabases.sql` |
+   | Backup as Baseline, baseline script, restore | Library file 07; `Scripts/CreateSandboxDatabases.sql` (other platforms: their `CreateSandboxDatabases-*.sql`) |
    | `flyway.toml`, environments, filters, shadow | Library file 10 |
    | `flyway --version` complains about a setting in `flyway.toml` | Flyway is too old: update it, don't edit the file |
    | Pipeline failure | `pipelines/README.md` and the tool's `README.md`; library files 11, 12 and 13 |
@@ -58,7 +59,7 @@ What happened: <one or two sentences>
 Command / Desktop action: <...>
 Error (redacted): <...>
 flyway --version: <...>
-Database and kind: <SQL Server local / Azure SQL MI / Azure SQL DB / Oracle, version>
+Database and kind: <SQL Server local / Azure SQL MI / Azure SQL DB / Oracle / PostgreSQL / MySQL, version>
 Where it ran: <this machine / Desktop / pipeline>
 Worked elsewhere?: <...>
 Already tried: <...>
