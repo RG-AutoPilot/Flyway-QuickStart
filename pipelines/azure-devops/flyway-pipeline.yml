@@ -2,7 +2,9 @@
 # Flyway sandbox pipeline for Azure DevOps (self-hosted Windows agent)
 # Based on Flyway AutoPilot: https://github.com/red-gate/Flyway-AutoPilot-BackUp
 #
-# Runs when a change to migrations/ reaches main, or from Run pipeline.
+# One project per file: the main project uses this file in place; a project in projects/<Name>/
+# uses a copy at projects/<Name>/flyway-pipeline.yml with the name, trigger path and PROJECT_PATH set.
+# Runs when a change to the project's migrations/ reaches main, or from Run pipeline.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 #   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
 #
@@ -16,13 +18,13 @@
 # Approvals and checks) so the deployment waits for someone to read the report.
 # ===========================
 
-name: Flyway-Sandbox-$(Build.BuildId)
+name: Flyway-Sandbox-$(Build.BuildId)   # for a project in projects/<Name>/: Flyway-<Name>-$(Build.BuildId)
 
 trigger:
   branches:
     include: [ main ]
   paths:
-    include: [ migrations ]
+    include: [ migrations ]   # for a project in projects/<Name>/: projects/<Name>/migrations
 
 pr: none
 
@@ -31,6 +33,8 @@ pool:
 
 variables:
   - group: Flyway
+  - name: PROJECT_PATH
+    value: '.'       # the folder holding this project's flyway.toml: '.' or 'projects/<Name>'
   - name: FLYWAY_CLI_INSTALL_CHECK
     value: 'false'   # 'true' installs the Flyway CLI on the agent if it's missing
   - name: FLYWAY_INSTALL_DIRECTORY
@@ -56,7 +60,8 @@ stages:
             env:
               FLYWAY_TOKEN: $(FLYWAY_TOKEN)
 
-          # Test and Check are environment names in flyway.toml.
+          # Test and Check are environment names in the project's flyway.toml.
+          # -workingDirectory makes Flyway read that project, and write the report into its reports/ folder.
           # A blank login means Windows sign-in, so it's only passed when the group sets one.
           - powershell: |
               $login = @()
@@ -64,12 +69,12 @@ stages:
                 $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD",
                          "-environments.Check.user=$env:TARGET_DATABASE_USERNAME", "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD"
               }
-              flyway check -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html" @login
+              flyway check "-workingDirectory=$env:PROJECT_PATH" -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html" @login
             displayName: Check report
             env:
               TARGET_DATABASE_PASSWORD: $(TARGET_DATABASE_PASSWORD)
 
-          - publish: reports
+          - publish: $(PROJECT_PATH)/reports
             artifact: flyway-report-test
             displayName: Publish the report
             condition: always()
@@ -101,7 +106,7 @@ stages:
                     if ($env:TARGET_DATABASE_USERNAME) {
                       $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD"
                     }
-                    flyway info migrate info -environment=Test "-migrate.saveSnapshot=true" @login
+                    flyway info migrate info "-workingDirectory=$env:PROJECT_PATH" -environment=Test "-migrate.saveSnapshot=true" @login
                   displayName: Migrate Test
                   env:
                     TARGET_DATABASE_PASSWORD: $(TARGET_DATABASE_PASSWORD)

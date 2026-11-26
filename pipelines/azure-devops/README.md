@@ -25,3 +25,7 @@ Microsoft's guide: [Self-hosted Windows agents](https://learn.microsoft.com/en-u
 - **Agent:** a self-hosted Windows agent that can reach the database server, with the Flyway CLI (or set `FLYWAY_CLI_INSTALL_CHECK` to `'true'`). If it isn't in the `Default` pool, change `pool` in the YAML. With Windows sign-in, the agent's account needs access to the databases.
 - **Variable group and pipeline:** as in steps 4 and 5 above.
 - **Pipeline file in a separate repo:** add the code's repo under `resources: repositories` and change each `checkout: self` to `checkout: <its alias>`. Microsoft's guide: [Check out multiple repositories](https://learn.microsoft.com/en-us/azure/devops/pipelines/repos/multi-repo-checkout).
+
+## Another project in this repo
+
+For a project in `projects/<Name>/`, copy `flyway-pipeline.yml` to `projects/<Name>/flyway-pipeline.yml` and change the `name`, the trigger path to `projects/<Name>/migrations`, and `PROJECT_PATH` to `projects/<Name>`. Then add a second pipeline as in step 5, choosing `/projects/<Name>/flyway-pipeline.yml`. It uses the same `Flyway` variable group and agent.

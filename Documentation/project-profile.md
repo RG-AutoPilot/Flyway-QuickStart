@@ -38,3 +38,11 @@ Your AI assistant fills this in as you go, so you can stop and pick up later. Ne
 Format: `YYYY-MM-DD - decision - why`
 
 - (none yet)
+
+## Other projects in this repo
+
+Each further database is its own Flyway project in `projects/<Name>/`, with its own `project-profile.md` and pipeline. Say *new project* to add one.
+
+| Folder | Platform | Status |
+|---|---|---|
+| (none yet) | | |

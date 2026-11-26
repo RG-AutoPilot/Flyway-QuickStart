@@ -21,7 +21,21 @@ Each folder's `README.md` covers two routes: setting the tool up on this machine
 
 - **A runner or agent:** a Windows machine with the Flyway CLI that can reach your database server. Cloud-hosted runners can't usually reach a server on your network. Running it as yourself, in a terminal window, means Windows sign-in works as it does for you.
 - **Secrets:** `FLYWAY_EMAIL` and `FLYWAY_TOKEN`, your Redgate account email and a personal access token, created on [Redgate's token page](https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts) with the account that holds your Enterprise licence ([guide](https://documentation.red-gate.com/flyway/flyway-cli-and-api/tutorials/tutorial-personal-access-tokens)). For a SQL or database login, also `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD`. These are used for Test and Check. Never put them in a file.
-- **The connections** come from `flyway.toml`, so there's nothing else to fill in. If your project's environments have other names, swap `Test` and `Check` in the pipeline file for yours.
+- **The connections** come from the project's `flyway.toml`, so there's nothing else to fill in. If your project's environments have other names, swap `Test` and `Check` in the pipeline file for yours.
+
+## Several projects in one repo
+
+The main project is at the top of the repo; each further one is in `projects/<Name>/` (see `projects/README.md`). Every project gets its own pipeline, pointed at its folder by one setting, `PROJECT_PATH` (`.` for the main project, `projects/<Name>` for the others). Each pipeline runs Flyway with `-workingDirectory` set to it, so it reads that project's `flyway.toml` and writes its report into that project's `reports/`. Each also runs only when that folder's `migrations/` changes.
+
+| Tool | The main project | A project in `projects/<Name>/` |
+|---|---|---|
+| GitHub Actions | `.github/workflows/flyway.yml` | A copy at `.github/workflows/flyway-<Name>.yml`, with `name`, `paths` and `PROJECT_PATH` set |
+| Azure DevOps | `pipelines/azure-devops/flyway-pipeline.yml`, in place | A copy at `projects/<Name>/flyway-pipeline.yml`, with `name`, `trigger` paths and `PROJECT_PATH` set, plus a new pipeline in Azure DevOps pointing at it |
+| Jenkins | `pipelines/jenkins/Jenkinsfile`, in place | A copy at `projects/<Name>/Jenkinsfile` with `PROJECT_PATH` set, plus a new Jenkins job whose **Script Path** points at it |
+| GitLab | `pipelines/gitlab/flyway.gitlab-ci.yml` | GitLab runs one configuration file per GitLab project, so the configuration file becomes `pipelines/gitlab/projects.gitlab-ci.yml`, with one job per project that starts `flyway.gitlab-ci.yml` for it |
+| Anything else | `pipelines/other/flyway-pipeline.ps1` | The same script, run with `-ProjectPath projects/<Name>`, in a pipeline of its own |
+
+The secrets are shared, so the pipelines for all the projects use the same `FLYWAY_EMAIL` and `FLYWAY_TOKEN`. If the projects use different database logins, give each pipeline its own login secrets.
 
 Platform notes:
 - **Oracle:** remove `-code` from the check command, and add `FLYWAY_CHECK_CONNECT` as a secret (see `.claude/skills/flyway-setup/oracle.md`).

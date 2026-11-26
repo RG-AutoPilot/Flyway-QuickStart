@@ -7,7 +7,7 @@ For TeamCity, Octopus Deploy, Bamboo, Bitbucket Pipelines, Harness or anything e
 1. **Agent or runner:** a Windows machine that can reach the database server, with the Flyway CLI on its `PATH`. With Windows sign-in, its account needs access to the databases.
 2. **Get the code:** the job checks out this project's repo. If the pipeline definition lives in a separate repo, check out this project's repo as well, and run the script from its folder.
 3. **Secrets as environment variables:** `FLYWAY_EMAIL` and `FLYWAY_TOKEN`. For the token, sign in on [Redgate's personal access token page](https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts) with the account that holds your Enterprise licence, create one and copy it straight away: it's shown only once ([Redgate's guide](https://documentation.red-gate.com/flyway/flyway-cli-and-api/tutorials/tutorial-personal-access-tokens)). For a SQL login, also add `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD`. Mark them secret or masked.
-4. **One step:** a PowerShell or command-line step, run from the project folder:
+4. **One step:** a PowerShell or command-line step, run from the top of the repo:
    ```
    powershell -ExecutionPolicy Bypass -File pipelines/other/flyway-pipeline.ps1
    ```
@@ -21,3 +21,7 @@ Redgate's [sample pipelines](https://github.com/red-gate/Flyway-Sample-Pipelines
 ## No CI/CD tool on this machine yet?
 
 Choose GitHub Actions, Azure DevOps, Jenkins or GitLab instead. Each folder has steps to set it up here.
+
+## Another project in this repo
+
+For a project in `projects/<Name>/`, set up a second pipeline in your tool the same way, with `-ProjectPath projects/<Name>` added to the step, `projects/<Name>/reports/` published as the artifact, and a trigger on changes to `projects/<Name>/migrations/`.

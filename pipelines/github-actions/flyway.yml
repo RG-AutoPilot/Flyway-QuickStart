@@ -2,8 +2,10 @@
 # Flyway sandbox pipeline for GitHub Actions (self-hosted Windows runner)
 # Based on Flyway AutoPilot: https://github.com/red-gate/Flyway-AutoPilot-BackUp
 #
-# To run, this file must be at .github/workflows/flyway.yml (see pipelines/github-actions/README.md).
-# Runs when a change to migrations/ reaches main, or from Actions > Flyway > Run workflow.
+# To run, this file must be in .github/workflows/ (see pipelines/github-actions/README.md):
+#   flyway.yml for the main project, flyway-<Name>.yml for a project in projects/<Name>/.
+# One project per file: set the name, the trigger path and PROJECT_PATH below.
+# Runs when a change to the project's migrations/ reaches main, or from Actions > Flyway > Run workflow.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 #   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
 #
@@ -17,15 +19,16 @@
 # deployment waits for someone to read the report.
 # ===========================
 
-name: Flyway
+name: Flyway   # for a project in projects/<Name>/: Flyway <Name>
 
 on:
   push:
     branches: [ main ]
-    paths: [ 'migrations/**' ]
+    paths: [ 'migrations/**' ]   # for a project in projects/<Name>/: 'projects/<Name>/migrations/**'
   workflow_dispatch:
 
 env:
+  PROJECT_PATH: '.'                      # the folder holding this project's flyway.toml: '.' or 'projects/<Name>'
   FLYWAY_EMAIL: ${{ secrets.FLYWAY_EMAIL }}
   FLYWAY_TOKEN: ${{ secrets.FLYWAY_TOKEN }}
   TARGET_DATABASE_USERNAME: ${{ secrets.TARGET_DATABASE_USERNAME }}
@@ -53,16 +56,17 @@ jobs:
       - name: Flyway authentication
         run: flyway auth -IAgreeToTheEula "-email=$env:FLYWAY_EMAIL" "-token=$env:FLYWAY_TOKEN"
 
-      # Test and Check are environment names in flyway.toml
+      # Test and Check are environment names in the project's flyway.toml.
+      # -workingDirectory makes Flyway read that project, and write the report into its reports/ folder.
       - name: Check report
-        run: flyway check -dryrun -changes -drift -code -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-check.buildEnvironment=Check" "-environments.Check.user=$env:TARGET_DATABASE_USERNAME" "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD" "-reportFilename=reports/Test-check.html"
+        run: flyway check "-workingDirectory=$env:PROJECT_PATH" -dryrun -changes -drift -code -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-check.buildEnvironment=Check" "-environments.Check.user=$env:TARGET_DATABASE_USERNAME" "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD" "-reportFilename=reports/Test-check.html"
 
       - name: Publish the report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: flyway-report-test
-          path: reports/
+          path: ${{ env.PROJECT_PATH }}/reports/
           if-no-files-found: ignore
 
   deploy:
@@ -83,4 +87,4 @@ jobs:
         run: flyway auth -IAgreeToTheEula "-email=$env:FLYWAY_EMAIL" "-token=$env:FLYWAY_TOKEN"
 
       - name: Migrate Test
-        run: flyway info migrate info -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-migrate.saveSnapshot=true"
+        run: flyway info migrate info "-workingDirectory=$env:PROJECT_PATH" -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-migrate.saveSnapshot=true"

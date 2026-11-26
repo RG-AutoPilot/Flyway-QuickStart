@@ -21,7 +21,7 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    - `flyway --version` from that place (Community means a licensing problem, whatever the error says)
    - whether it worked anywhere else
 2. **Simplest cause first:**
-   - wrong folder
+   - wrong folder, or the wrong project: with projects in `projects/<Name>/`, a command run without `"-workingDirectory=projects/<Name>"` (or outside that folder) uses the main project's `flyway.toml`, and a pipeline with the wrong `PROJECT_PATH` deploys the wrong project. "Rules directory does not exist" in a subfolder project means its `rulesLocation` isn't `../../Rules`
    - old Flyway, or not signed in
    - an unquoted dotted argument in PowerShell
    - a database, schema or file name that's slightly off (on SQL Server, sample names carry a year, such as `AdventureWorks2022`; Oracle names are uppercase; PostgreSQL and MySQL sandbox names are lowercase)
@@ -37,6 +37,7 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    | Backup as Baseline, baseline script, restore | Library file 07; `Scripts/CreateSandboxDatabases.sql` (other platforms: their `CreateSandboxDatabases-*.sql`) |
    | `flyway.toml`, environments, filters, shadow | Library file 10 |
    | `flyway --version` complains about a setting in `flyway.toml` | Flyway is too old: update it, don't edit the file |
+   | `Error parsing config file` (for example `Duplicate table`) in a project made with `flyway init` | The setup added a table header `init` had already written. Merge the keys into the existing table (`SKILL.md`, "Add a database project", item 5) |
    | Pipeline failure | `pipelines/README.md` and the tool's `README.md`; library files 11, 12 and 13 |
    | Oracle or Data Pump | `.claude/skills/flyway-setup/oracle.md` and the Redgate pages it links |
    | PostgreSQL or MySQL, `pg_dump`, `psql`, `mysqldump`, `mysql` | `.claude/skills/flyway-setup/postgresql-mysql.md` (its failure list) and the Redgate pages it links |

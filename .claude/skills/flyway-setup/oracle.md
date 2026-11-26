@@ -62,7 +62,9 @@ Ask them to say *done*, or paste the error. Simplest cause first:
 
 ## flyway.toml for Oracle (SKILL.md step 5)
 
-The shipped `flyway.toml` is for SQL Server. With the user's agreement, replace everything above the environments section with this. Keep the existing `id`, and drop the `[flyway.sqlserver…]` and `[redgateCompare.sqlserver…]` sections:
+**A project in `projects/<Name>/`** (made with `flyway init`, see `SKILL.md` "Add a database project"): skip the block below, because `init` already wrote the Oracle settings. Add `schemas = [ "<SCHEMA>" ]` under `[flyway]`, then add the environments with these changes, so it doesn't collide with another Oracle project: `<name>_baseline.dmp` instead of `flyway_baseline.dmp` (in the `expdp` and `impdp` commands too), and `FLYWAY_<NAME>_SHADOW_CONNECT`, `FLYWAY_<NAME>_CHECK_CONNECT` and `FLYWAY_<NAME>_BUILD_CONNECT` instead of the three connect variables.
+
+**The main project:** the shipped `flyway.toml` is for SQL Server. With the user's agreement, replace everything above the environments section with this. Keep the existing `id`, and drop the `[flyway.sqlserver…]` and `[redgateCompare.sqlserver…]` sections:
 ```toml
 databaseType = "Oracle"
 id = "<keep the existing id>"
@@ -139,8 +141,8 @@ url = "jdbc:oracle:thin:@//<host>:<port>/<NAME>_PROD"
 
 ## Differences in the later steps
 
-- No `Filter.scpf`: to leave objects out, use Flyway Desktop's filter, which writes `filter.rgf`.
+- No `Filter.scpf` in the main project: to leave objects out, use Flyway Desktop's filter, which writes `filter.rgf`. In a `projects/<Name>/` project, use Desktop's filter too and keep the filter setting `flyway init` wrote.
 - `Rules/` and `sqlfluff.cfg` are T-SQL rules. Leave `-code` out of the `check` commands unless their SE has set up Oracle rules.
 - If they try the drift check from the POC workflow, the manual change is an `ALTER TABLE … ADD` run in SQL Developer or SQL*Plus.
 - If Data Pump isn't available to them, use the baseline-script fallback at the end of `SKILL.md`, with `provisioner = "clean"` on shadow, Check and Build.
-- **Pipeline:** remove `-code` from the check command. Add `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD` as secrets, and `FLYWAY_CHECK_CONNECT` too, passed to the check step as an environment variable, so Data Pump can restore Check.
+- **Pipeline:** remove `-code` from the check command. Add `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD` as secrets, and `FLYWAY_CHECK_CONNECT` too (`FLYWAY_<NAME>_CHECK_CONNECT` for a project in `projects/<Name>/`), passed to the check step as an environment variable, so Data Pump can restore Check.

@@ -13,11 +13,31 @@ How it fits together (explain only when it helps):
 - Shadow, Check and Build are scratch databases. Flyway restores them from the same backup whenever it needs a clean start.
 - Their changes in Dev become migrations on top of the baseline.
 
+## One repo, several database projects
+
+The repo can hold one Flyway project per database:
+- **The main project** is at the top of the repo: `flyway.toml`, `schema-model/`, `migrations/`, with its progress in `Documentation/project-profile.md`.
+- **Each further project** is in `projects/<Name>/`, made with `flyway init` (see "Add a database project" below). It has its own `flyway.toml`, `flyway.user.toml`, `schema-model/`, `migrations/`, filter file, `reports/`, `project-profile.md` and pipeline.
+- **Shared by all of them:** `Rules/`, `sqlfluff.cfg`, `Scripts/`, `backups/` and the pipeline templates in `pipelines/`.
+
+You work on one project at a time, the **current project**. Wherever this playbook names `flyway.toml`, `flyway.user.toml`, `schema-model/`, `migrations/`, `Filter.scpf`, `reports/` or `project-profile.md`, it means the current project's copy. When the current project is in `projects/<Name>/`:
+- Run every Flyway command from the top of the repo with `"-workingDirectory=projects/<Name>"` added. Flyway then reads that folder's `flyway.toml` and resolves every relative path (migrations, schema model, filter, rules, reports) from there.
+- Commands you give the user start with `Set-Location projects\<Name>` (once per terminal window), then run as written. Report paths such as `reports\…` are then relative to the project folder.
+- In Flyway Desktop, they open `projects\<Name>\flyway.toml`.
+- Its pipeline is its own file, pointed at its folder (step 10).
+
 ## Detect state first
 
-**Right folder?** `AGENTS.md` and `flyway.toml` must be at the top of your working folder. If they're in a subfolder, stop and ask them to open that folder itself in their AI tool and say *start* again. Its instructions and the Flyway MCP server load from there, and every path in this playbook is relative to it.
+**Right folder?** `AGENTS.md` and the main project's `flyway.toml` must be at the top of your working folder. If they're in a subfolder, stop and ask them to open that folder itself in their AI tool and say *start* again. Its instructions and the Flyway MCP server load from there, and every path in this playbook is relative to it.
 
-Read `Documentation/project-profile.md`, the `[environments.*]` in `flyway.toml`, `schema-model/` and `migrations/`.
+**Which project?** List the projects: the main one, plus every `projects/*/flyway.toml`. With only the main one, it's the current project. With more, read each one's `project-profile.md` and ask: "Which project shall we work on?
+1. <main project's name> (top of the repo)
+2. <Name> (`projects/<Name>`)
+…
+N. Add a new database project"
+Make the default the unfinished one worked on most recently. If they asked for a new project, go to "Add a database project".
+
+Read the current project's `project-profile.md`, the `[environments.*]` in its `flyway.toml`, its `schema-model/` and `migrations/`.
 
 **Someone else's settings?** This folder may be a copy of another person's project. If `flyway.toml` already has environments, take the server from the development URL and compare it with this machine's name (`$env:COMPUTERNAME` on Windows, `hostname` on macOS and Linux; say first that you're checking the computer's name). `localhost`, `127.0.0.1` and `.` count as this machine. If it names another machine, don't assume either way. Ask: "This project already has settings for the server `<server>`, which isn't this computer. Are they yours, for example a dev/test server you use?
 1. Yes, they're mine, carry on
@@ -31,7 +51,7 @@ Read `Documentation/project-profile.md`, the `[environments.*]` in `flyway.toml`
 
 Never call a step done because a file exists. At the end of each phase, update `project-profile.md`: edit rows in place, record true facts only, no secrets.
 
-**PowerShell:** wrap every Flyway argument that contains a dot in double quotes (`"-diff.source=development"`), or Windows PowerShell splits it. Run commands from this project folder.
+**PowerShell:** wrap every Flyway argument that contains a dot in double quotes (`"-diff.source=development"`), or Windows PowerShell splits it. Run commands from the top of the repo, adding `"-workingDirectory=projects/<Name>"` when the current project is in a subfolder.
 
 **When they run something,** tell them first what success looks like, so a plain *done* is enough. Then check for yourself where you can: read what it wrote (every report has a `.json` file of the same name next to its `.html`), or run your own read-only command against development or shadow. Ask them to paste output only if it shows an error or doesn't match what you said they'd see.
 
@@ -144,7 +164,9 @@ sqlserver.generateWithMove = true
 A file name alone (the default) works: SQL Server looks for it in its default backup folder, which is where the script saved it. Keep these environment names, because the pipelines use them.
 
 **SQL login:** say no passwords go in project files, and ask: "Do you use the same login for all these databases? (1 yes, 2 no)". These steps need Flyway Desktop: if it isn't installed, download it for them first, as in step 9. Then give these steps, in exactly these words:
-1. Open **Flyway Desktop**. On its home screen, under **Open existing project**, click **Open local file** (older versions: **Open project...**). Go to this folder, `<this folder>`, and choose `flyway.toml`.
+1. Open **Flyway Desktop**. On its home screen, under **Open existing project**, click **Open local file** (older versions: **Open project...**). Go to this project's folder, `<project folder>`, and choose `flyway.toml`.
+
+   `<project folder>` is the full path of the current project's folder: the top of the repo for the main project, or `<repo>\projects\<Name>`.
 
    Fill in the full path. On Windows, first copy it to their clipboard as in step 9, and add: "The path is on your clipboard: paste it into the **File name** box and press Enter."
 2. **Ignore "Start here".** Click **Environments** in the left-hand menu.
@@ -218,8 +240,8 @@ No output means it isn't installed. Otherwise the app is `<InstallLocation>\flyw
 
   They run the installer from their Downloads folder and sign in with their Redgate account. Never run the installer yourself. When they say *done*, run the lookup again and open it.
 - **Open it:** Flyway Desktop ignores a project path given on its command line, so it can't load the project by itself. Get them as close as you can:
-  1. Say you're starting Flyway Desktop and copying the path of this project's `flyway.toml` to their clipboard. On Windows, run `Set-Clipboard -Value '<this folder>\flyway.toml'`, then `Start-Process "<app>"`. Some AI tools close programs they start when the command ends. If it doesn't stay open, start it with `Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = '"<app>"' }`, or ask them to start it from the Start menu. On macOS or Linux, they start it themselves.
-  2. Tell them how to open the project, printing the full paths: "On Flyway Desktop's home screen, under **Open existing project**, click **Open local file** (older versions: **Open project...**). Go to this folder, `<this folder>`, and choose `flyway.toml`." On Windows, add: "The full path is on your clipboard, so you can paste it into the **File name** box and press Enter." If Desktop asks them to sign in, they use their Redgate account. If a page says "Start here", they can ignore it.
+  1. Say you're starting Flyway Desktop and copying the path of this project's `flyway.toml` to their clipboard. On Windows, run `Set-Clipboard -Value '<project folder>\flyway.toml'`, then `Start-Process "<app>"`. Some AI tools close programs they start when the command ends. If it doesn't stay open, start it with `Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = '"<app>"' }`, or ask them to start it from the Start menu. On macOS or Linux, they start it themselves.
+  2. Tell them how to open the project, printing the full paths: "On Flyway Desktop's home screen, under **Open existing project**, click **Open local file** (older versions: **Open project...**). Go to this project's folder, `<project folder>`, and choose `flyway.toml`." On Windows, add: "The full path is on your clipboard, so you can paste it into the **File name** box and press Enter." If Desktop asks them to sign in, they use their Redgate account. If a page says "Start here", they can ignore it.
   3. Ask them to say *done* once the project is open. Never say it's loaded until they confirm.
 - **Once it's open:** **Schema model** compares Dev with `schema-model/` and **Generate migrations** writes migrations, the same work you did in step 8. Desktop and the command line share this project's files.
 - **Not now:** they can say *desktop* any time, and the link is in your message.
@@ -253,10 +275,10 @@ Offer this once step 8 works and they've finished with step 9, or straight away 
 
    Record the tool, the route, and where the code and the pipeline live in the Pipeline row of `project-profile.md`.
 4. **Build it.** Do everything that doesn't need their accounts, secrets or admin rights, and tell them what you did:
-   - **The pipeline file:**
-     - For GitHub Actions, copy `pipelines/github-actions/flyway.yml` to `.github/workflows/flyway.yml`. The other tools' files stay where they are.
+   - **The pipeline file:** each project gets its own, set to the project's folder with `PROJECT_PATH` (`.` for the main project, `projects/<Name>` for the others) and triggered only by changes to that folder's `migrations/`. `pipelines/README.md`, "Several projects in one repo", says where each tool's copy goes.
+     - For GitHub Actions, copy `pipelines/github-actions/flyway.yml` to `.github/workflows/flyway.yml` for the main project, or `.github/workflows/flyway-<Name>.yml` for a project in `projects/<Name>/`. For the main project, the other tools' files stay where they are.
      - Tailor it from `flyway.toml` and the profile. For a SQL login in Jenkins, uncomment the login lines; the other tools pick the login secrets up once they're set. For Oracle, remove `-code` and pass `FLYWAY_CHECK_CONNECT` from a secret. For a separate pipeline repo, a runner label or another agent pool, make the change the README describes.
-   - **A repo of its own:** this folder is a clone of the sandbox repo, so it needs a home of its own, unless the code stays only on this machine. An existing project that already has a remote (`git -C <folder> remote -v`) skips this. Still ask before committing there.
+   - **A repo of its own:** this folder is a clone of the sandbox repo, so it needs a home of its own, unless the code stays only on this machine. An existing project that already has a remote (`git -C <folder> remote -v`) skips this, and so does a second project in this repo once the repo has its own remote. Still ask before committing there.
      - First ask: "May I commit your project so it can be pushed? It includes `flyway.toml` (server and database names, no passwords), the schema model, the migrations and the pipeline. 1 Yes (default) 2 I'll commit it myself".
      - They create an empty private repo and send you its URL.
      - You run `git remote rename origin sandbox` and `git remote add origin <url>`.
@@ -281,7 +303,48 @@ The baseline backup must be readable by the SQL Server the pipeline connects to.
 
 ## 11. Wrap-up
 
-Congratulate them. Summarise what they have in a few lines: a Flyway project on their own database, a baseline backup, the migrations, what they tested and the pipeline. Update `project-profile.md`. Remind them kindly that this was a sandbox. For real use, they build the project with their DBAs and their Redgate SE, taking the baseline from their real production structure. Offer follow-ups: another change, a filter, reference data tables, a QA stage, or the pipeline if they skipped it.
+Congratulate them. Summarise what they have in a few lines: a Flyway project on their own database, a baseline backup, the migrations, what they tested and the pipeline. Update `project-profile.md`. Remind them kindly that this was a sandbox. For real use, they build the project with their DBAs and their Redgate SE, taking the baseline from their real production structure. Offer follow-ups: another change, a filter, reference data tables, a QA stage, the pipeline if they skipped it, or another database as its own project in this repo (`new project`).
+
+## Add a database project
+
+For a second (or later) database, in its own folder `projects/<Name>/` with its own pipeline. Use it when they say `new project`, "add another database", or pick it under "Which project?". The main project at the top of the repo is never made this way: it ships ready.
+
+If the current project hasn't generated its first migration yet, say once that finishing one project first is the easier route (rule 8), and carry on if they still want the new one.
+
+1. **Name:** "What shall we call the new project? It becomes the folder `projects/<Name>` and the project's name in Flyway Desktop. Letters, numbers, `-` and `_`, no spaces." Offer their database's name as the default. It must not match an existing folder in `projects/`.
+2. **Platform:** ask step 3's platform question. It sets `init.databaseType`: SQL Server `SqlServer`, Oracle `Oracle`, PostgreSQL `PostgreSql`, MySQL `MySql`. Options 5 to 7 go as step 3 says.
+3. **Never overwrite.** If `projects/<Name>/flyway.toml` exists, stop: `flyway init` replaces an existing `flyway.toml` without asking. Ask for another name.
+4. **Create it.** Say: "I'll create the folder `projects/<Name>` and ask Flyway to set up an empty `<platform>` project in it. It only writes files in that folder." Then run (the folder must exist first, or `init` fails):
+   ```powershell
+   New-Item -ItemType Directory projects\<Name> | Out-Null
+   flyway init "-workingDirectory=projects/<Name>" "-init.projectName=<Name>" "-init.databaseType=<SqlServer|Oracle|PostgreSql|MySql>"
+   ```
+   Success says `Successfully initialized project at path: …\projects\<Name>\flyway.toml`. Flyway writes `flyway.toml` with the platform's comparison settings, `flyway.user.toml` (git-ignored), `.gitignore`, empty `migrations/` and `schema-model/`, a filter file (`Filter.scpf` on SQL Server, `filter.rgf` on PostgreSQL and MySQL) and, on Oracle, `callbacks/` with a script that recompiles invalid objects after each deployment.
+5. **Add the sandbox settings** to its `flyway.toml`. Edit in place and keep everything else Flyway wrote:
+   - Under `[flyway]`: set `outOfOrder = false`. Remove `callbackLocations` unless the project has a `callbacks/` folder (Oracle), so Flyway doesn't report a missing folder on every run.
+   - Add these two tables:
+     ```toml
+     [flyway.check]
+     rulesLocation = "../../Rules"
+     rulesConfig = "../../sqlfluff.cfg"
+     buildEnvironment = "Check"
+
+     [flywayDesktop.generate]
+     undoScripts = true
+     ```
+     On Oracle, leave out the two rules lines: the shared rules are T-SQL (see `oracle.md`). The `../../` paths point at the shared rules at the top of the repo.
+   - Under `[flywayDesktop]`: add `enableMigrations = true` and `deploymentPlatform = "PowerShell"`.
+   - PostgreSQL only: under the existing `[redgateCompare.postgresql.options.ignores]`, set `ignoreNewlinesInTextObjects = "all"`. Never add a second header for a table that's already in the file: Flyway rejects the file.
+   - At the end: `# ENVIRONMENTS - intentionally empty. Your AI assistant adds them with you during setup.`
+
+   Then check the file: `flyway --version "-workingDirectory=projects/<Name>"`. An `Error parsing config file` line names the line to fix.
+6. **Progress:** copy `Documentation/project-profile-template.md` to `projects/<Name>/project-profile.md`, fill in the platform, and add the project to the "Other projects in this repo" table in `Documentation/project-profile.md`. Tell them what you created.
+7. **Carry on with step 3** for this project, skipping the platform question. Differences from the main project:
+   - **Names:** the database prefix must differ from every other project's. Read the other projects' `flyway.toml` URLs.
+   - **Step 4:** copy the platform's script from `Scripts/` into `projects/<Name>/` and fill in the copy, so each project keeps its own values. Start from the shipped version (`git show HEAD:Scripts/<script>`) if the one in `Scripts/` holds another project's values. They run the copy from the top of the repo, so its `backups/` paths still work: for example `psql … -f projects/<Name>/CreateSandboxDatabases-PostgreSQL.sql` or `@projects/<Name>/CreateSandboxDatabases-Oracle.sql`. In SSMS they open the copy.
+   - **Baseline files carry the project's name:** SQL Server's `<Prefix>_FlywayBaseline.bak` and PostgreSQL's and MySQL's `backups/<name>_schema.sql` already do. Oracle uses `<name>_baseline.dmp` and project-specific connect variables (see `oracle.md`).
+   - **Step 5:** skip the platform notes' "replace everything above the environments section": `flyway init` wrote the platform settings and item 5 added the sandbox ones. Only add the environments. On Oracle, also add `schemas = [ "<SCHEMA>" ]` under `[flyway]`.
+   - **Every command** gets `"-workingDirectory=projects/<Name>"`, and the user's commands start with `Set-Location projects\<Name>`, as "One repo, several database projects" says.
 
 ## If they already have a Flyway project
 
@@ -312,7 +375,7 @@ Use a baseline script instead and say so in one line: "Your platform can't back 
 
 ## Commands the user can type
 
-`done`, `where am I`, `next`, `back`, `skip`, `desktop` (open the project in Flyway Desktop, downloading it first if needed), `pipeline` (set up a pipeline), `problem` (switch to the troubleshoot skill), `more` (fuller detail), `end`.
+`done`, `where am I`, `next`, `back`, `skip`, `desktop` (open the project in Flyway Desktop, downloading it first if needed), `pipeline` (set up a pipeline), `new project` (add another database as its own project in `projects/`), `problem` (switch to the troubleshoot skill), `more` (fuller detail), `end`.
 
 ## Where to look for detail
 
