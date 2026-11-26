@@ -4,8 +4,8 @@
    First, make a dataless backup (structure only, no data) of your database:
      pg_dump -h <server> -p 5432 -U <login> --schema-only --no-owner --no-privileges -f backups/<name>_schema.sql <your database>
 
-   Your AI assistant fills in the values below. Then run this in PowerShell in
-   the project folder (psql asks for your password, and may ask again when it
+   Your AI assistant fills in the values below. Then run this in PowerShell from
+   the top of the repo (psql asks for your password, and may ask again when it
    switches database):
      psql -h <server> -p 5432 -U <login> -d postgres -f Scripts/CreateSandboxDatabases-PostgreSQL.sql
 

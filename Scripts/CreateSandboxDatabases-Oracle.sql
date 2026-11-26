@@ -3,7 +3,7 @@
 
    Your AI assistant fills in the three values below. Then run this in SQLcl or
    SQL*Plus, connected as SYSDBA to the ROOT container of the sandbox database
-   (on Oracle Database Free that's the FREE service), from the project folder:
+   (on Oracle Database Free that's the FREE service), from the top of the repo:
      sql sys@//<host>:1521/FREE as sysdba        (or: sqlplus sys@//<host>:1521/FREE as sysdba)
      @Scripts/CreateSandboxDatabases-Oracle.sql
    It asks for two passwords and doesn't show them as you type. Never put a

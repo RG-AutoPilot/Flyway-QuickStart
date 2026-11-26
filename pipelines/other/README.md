@@ -24,4 +24,4 @@ Choose GitHub Actions, Azure DevOps, Jenkins or GitLab instead. Each folder has 
 
 ## Another project in this repo
 
-For a project in `projects/<Name>/`, set up a second pipeline in your tool the same way, with `-ProjectPath projects/<Name>` added to the step, `projects/<Name>/reports/` published as the artifact, and a trigger on changes to `projects/<Name>/migrations/`.
+For a project in `flyway-projects/<Name>/`, set up a second pipeline in your tool the same way, with `-ProjectPath flyway-projects/<Name>` added to the step, `flyway-projects/<Name>/reports/` published as the artifact, and a trigger on changes to `flyway-projects/<Name>/migrations/`.

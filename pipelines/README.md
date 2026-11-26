@@ -25,15 +25,15 @@ Each folder's `README.md` covers two routes: setting the tool up on this machine
 
 ## Several projects in one repo
 
-The main project is at the top of the repo; each further one is in `projects/<Name>/` (see `projects/README.md`). Every project gets its own pipeline, pointed at its folder by one setting, `PROJECT_PATH` (`.` for the main project, `projects/<Name>` for the others). Each pipeline runs Flyway with `-workingDirectory` set to it, so it reads that project's `flyway.toml` and writes its report into that project's `reports/`. Each also runs only when that folder's `migrations/` changes.
+The main project is at the top of the repo; each further one is in `flyway-projects/<Name>/` (see `flyway-projects/README.md`). Every project gets its own pipeline, pointed at its folder by one setting, `PROJECT_PATH` (`.` for the main project, `flyway-projects/<Name>` for the others). Each pipeline runs Flyway with `-workingDirectory` set to it, so it reads that project's `flyway.toml` and writes its report into that project's `reports/`. Each also runs only when that folder's `migrations/` changes.
 
-| Tool | The main project | A project in `projects/<Name>/` |
+| Tool | The main project | A project in `flyway-projects/<Name>/` |
 |---|---|---|
 | GitHub Actions | `.github/workflows/flyway.yml` | A copy at `.github/workflows/flyway-<Name>.yml`, with `name`, `paths` and `PROJECT_PATH` set |
-| Azure DevOps | `pipelines/azure-devops/flyway-pipeline.yml`, in place | A copy at `projects/<Name>/flyway-pipeline.yml`, with `name`, `trigger` paths and `PROJECT_PATH` set, plus a new pipeline in Azure DevOps pointing at it |
-| Jenkins | `pipelines/jenkins/Jenkinsfile`, in place | A copy at `projects/<Name>/Jenkinsfile` with `PROJECT_PATH` set, plus a new Jenkins job whose **Script Path** points at it |
+| Azure DevOps | `pipelines/azure-devops/flyway-pipeline.yml`, in place | A copy at `flyway-projects/<Name>/flyway-pipeline.yml`, with `name`, `trigger` paths and `PROJECT_PATH` set, plus a new pipeline in Azure DevOps pointing at it |
+| Jenkins | `pipelines/jenkins/Jenkinsfile`, in place | A copy at `flyway-projects/<Name>/Jenkinsfile` with `PROJECT_PATH` set, plus a new Jenkins job whose **Script Path** points at it |
 | GitLab | `pipelines/gitlab/flyway.gitlab-ci.yml` | GitLab runs one configuration file per GitLab project, so the configuration file becomes `pipelines/gitlab/projects.gitlab-ci.yml`, with one job per project that starts `flyway.gitlab-ci.yml` for it |
-| Anything else | `pipelines/other/flyway-pipeline.ps1` | The same script, run with `-ProjectPath projects/<Name>`, in a pipeline of its own |
+| Anything else | `pipelines/other/flyway-pipeline.ps1` | The same script, run with `-ProjectPath flyway-projects/<Name>`, in a pipeline of its own |
 
 The secrets are shared, so the pipelines for all the projects use the same `FLYWAY_EMAIL` and `FLYWAY_TOKEN`. If the projects use different database logins, give each pipeline its own login secrets.
 

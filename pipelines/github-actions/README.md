@@ -21,4 +21,4 @@ GitHub's guide: [Adding self-hosted runners](https://docs.github.com/en/actions/
 
 ## Another project in this repo
 
-For a project in `projects/<Name>/`, copy `flyway.yml` to `.github/workflows/flyway-<Name>.yml` and change three lines: `name: Flyway <Name>`, the push `paths` to `'projects/<Name>/migrations/**'`, and `PROJECT_PATH: 'projects/<Name>'`. It appears under **Actions** as its own workflow and uses the same secrets and runner.
+For a project in `flyway-projects/<Name>/`, copy `flyway.yml` to `.github/workflows/flyway-<Name>.yml` and change three lines: `name: Flyway <Name>`, the push `paths` to `'flyway-projects/<Name>/migrations/**'`, and `PROJECT_PATH: 'flyway-projects/<Name>'`. It appears under **Actions** as its own workflow and uses the same secrets and runner.

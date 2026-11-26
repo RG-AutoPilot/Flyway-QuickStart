@@ -41,7 +41,7 @@ Handy replies at any point: **done**, **where am I**, **desktop** (download Flyw
 
 ### More than one database
 
-Each database is its own Flyway project. The first lives at the top of the repo. Say **new project** to add another: the assistant asks for a name and the platform, runs `flyway init` to create it in `projects/<Name>/`, and guides you through the same setup for it. Each project has its own settings, schema model, migrations and progress file, and its own pipeline pointed at its folder. They share the code-review rules, scripts and pipeline templates. See `projects/README.md`.
+Each database is its own Flyway project. The first lives at the top of the repo. Say **new project** to add another: the assistant asks for a name and the platform, runs `flyway init` to create it in `flyway-projects/<Name>/`, and guides you through the same setup for it. Each project has its own settings, schema model, migrations and progress file, and its own pipeline pointed at its folder. They share the code-review rules, scripts and pipeline templates. See `flyway-projects/README.md`.
 
 ### If you already have a Flyway project
 
@@ -54,7 +54,7 @@ The assistant reads your project's `flyway.toml` (never your passwords) and asks
 - It never asks for passwords or tokens. You enter those in Flyway Desktop or as pipeline secrets.
 - It commits only when you agree. You run the installers, register any runner and push your code.
 
-Progress is saved in `Documentation/project-profile.md` (and `projects/<Name>/project-profile.md` for each further project), so you can stop and pick up later.
+Progress is saved in `Documentation/project-profile.md` (and `flyway-projects/<Name>/project-profile.md` for each further project), so you can stop and pick up later.
 
 ## What's in here
 
@@ -64,7 +64,7 @@ Progress is saved in `Documentation/project-profile.md` (and `projects/<Name>/pr
 | `.claude/skills/` | The guided setup and troubleshooting playbooks |
 | `flyway.toml` | The main Flyway project's settings. Your environments are added during setup |
 | `schema-model/`, `migrations/` | The main project's. Empty until the setup fills them |
-| `projects/` | One folder per further database project, each made with `flyway init` |
+| `flyway-projects/` | One folder per further database project, each made with `flyway init` |
 | `Scripts/` | The create-databases scripts (SQL Server, Oracle, PostgreSQL, MySQL) and the Flyway CLI installer |
 | `Rules/`, `sqlfluff.cfg`, `Filter.scpf` | Code-review rules and the comparison filter |
 | `pipelines/` | Optional pipelines, one folder per tool, each with a setup guide: GitHub Actions and Azure DevOps (based on Flyway AutoPilot), Jenkins, GitLab, and a script for any other tool |

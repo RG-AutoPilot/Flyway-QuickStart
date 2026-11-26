@@ -41,7 +41,7 @@ Format: `YYYY-MM-DD - decision - why`
 
 ## Other projects in this repo
 
-Each further database is its own Flyway project in `projects/<Name>/`, with its own `project-profile.md` and pipeline. Say *new project* to add one.
+Each further database is its own Flyway project in `flyway-projects/<Name>/`, with its own `project-profile.md` and pipeline. Say *new project* to add one.
 
 | Folder | Platform | Status |
 |---|---|---|

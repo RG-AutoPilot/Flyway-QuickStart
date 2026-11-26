@@ -34,4 +34,4 @@ Jenkins runs what's committed, so commit each new migration.
 
 ## Another project in this repo
 
-For a project in `projects/<Name>/`, copy `Jenkinsfile` to `projects/<Name>/Jenkinsfile` and set `PROJECT_PATH = 'projects/<Name>'` in it. Then add a second job as in step 6, named `Flyway-<Name>`, with **Script Path** `projects/<Name>/Jenkinsfile`. It uses the same credentials. Each job checks the whole repo for new commits, so a commit to one project also starts the other project's job. That one then finds nothing to deploy, so it's harmless.
+For a project in `flyway-projects/<Name>/`, copy `Jenkinsfile` to `flyway-projects/<Name>/Jenkinsfile` and set `PROJECT_PATH = 'flyway-projects/<Name>'` in it. Then add a second job as in step 6, named `Flyway-<Name>`, with **Script Path** `flyway-projects/<Name>/Jenkinsfile`. It uses the same credentials. Each job checks the whole repo for new commits, so a commit to one project also starts the other project's job. That one then finds nothing to deploy, so it's harmless.

@@ -1,6 +1,6 @@
 # Flyway pipelines for a repo with several Flyway projects (GitLab CI/CD).
 # GitLab runs one CI/CD configuration file per GitLab project, so point it at this file
-# once the repo has projects in projects/<Name>/. Each job below starts flyway.gitlab-ci.yml
+# once the repo has projects in flyway-projects/<Name>/. Each job below starts flyway.gitlab-ci.yml
 # as a child pipeline for one project, when that project's migrations change on the default
 # branch, or for every project from Build > Pipelines > Run pipeline.
 # Add one job per project, copying the commented example. Set up: pipelines/gitlab/README.md.
@@ -24,9 +24,9 @@ main-project:
 #   rules:
 #     - if: $CI_PIPELINE_SOURCE == "web"
 #     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-#       changes: [ projects/<Name>/migrations/**/* ]
+#       changes: [ flyway-projects/<Name>/migrations/**/* ]
 #   variables:
-#     PROJECT_PATH: "projects/<Name>"
+#     PROJECT_PATH: "flyway-projects/<Name>"
 #   trigger:
 #     include: pipelines/gitlab/flyway.gitlab-ci.yml
 #     strategy: depend

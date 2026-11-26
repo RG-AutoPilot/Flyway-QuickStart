@@ -3,7 +3,7 @@
 # Based on Flyway AutoPilot: https://github.com/red-gate/Flyway-AutoPilot-BackUp
 #
 # To run, this file must be in .github/workflows/ (see pipelines/github-actions/README.md):
-#   flyway.yml for the main project, flyway-<Name>.yml for a project in projects/<Name>/.
+#   flyway.yml for the main project, flyway-<Name>.yml for a project in flyway-projects/<Name>/.
 # One project per file: set the name, the trigger path and PROJECT_PATH below.
 # Runs when a change to the project's migrations/ reaches main, or from Actions > Flyway > Run workflow.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
@@ -19,16 +19,16 @@
 # deployment waits for someone to read the report.
 # ===========================
 
-name: Flyway   # for a project in projects/<Name>/: Flyway <Name>
+name: Flyway   # for a project in flyway-projects/<Name>/: Flyway <Name>
 
 on:
   push:
     branches: [ main ]
-    paths: [ 'migrations/**' ]   # for a project in projects/<Name>/: 'projects/<Name>/migrations/**'
+    paths: [ 'migrations/**' ]   # for a project in flyway-projects/<Name>/: 'flyway-projects/<Name>/migrations/**'
   workflow_dispatch:
 
 env:
-  PROJECT_PATH: '.'                      # the folder holding this project's flyway.toml: '.' or 'projects/<Name>'
+  PROJECT_PATH: '.'                      # the folder holding this project's flyway.toml: '.' or 'flyway-projects/<Name>'
   FLYWAY_EMAIL: ${{ secrets.FLYWAY_EMAIL }}
   FLYWAY_TOKEN: ${{ secrets.FLYWAY_TOKEN }}
   TARGET_DATABASE_USERNAME: ${{ secrets.TARGET_DATABASE_USERNAME }}
@@ -59,7 +59,14 @@ jobs:
       # Test and Check are environment names in the project's flyway.toml.
       # -workingDirectory makes Flyway read that project, and write the report into its reports/ folder.
       - name: Check report
-        run: flyway check "-workingDirectory=$env:PROJECT_PATH" -dryrun -changes -drift -code -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-check.buildEnvironment=Check" "-environments.Check.user=$env:TARGET_DATABASE_USERNAME" "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD" "-reportFilename=reports/Test-check.html"
+        # A blank login means Windows sign-in, so it's only passed when the secrets are set.
+        run: |
+          $login = @()
+          if ($env:TARGET_DATABASE_USERNAME) {
+            $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD",
+                     "-environments.Check.user=$env:TARGET_DATABASE_USERNAME", "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD"
+          }
+          flyway check "-workingDirectory=$env:PROJECT_PATH" -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html" @login
 
       - name: Publish the report
         if: always()
@@ -87,4 +94,9 @@ jobs:
         run: flyway auth -IAgreeToTheEula "-email=$env:FLYWAY_EMAIL" "-token=$env:FLYWAY_TOKEN"
 
       - name: Migrate Test
-        run: flyway info migrate info "-workingDirectory=$env:PROJECT_PATH" -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-migrate.saveSnapshot=true"
+        run: |
+          $login = @()
+          if ($env:TARGET_DATABASE_USERNAME) {
+            $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD"
+          }
+          flyway info migrate info "-workingDirectory=$env:PROJECT_PATH" -environment=Test "-migrate.saveSnapshot=true" @login

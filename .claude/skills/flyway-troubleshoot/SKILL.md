@@ -21,7 +21,7 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    - `flyway --version` from that place (Community means a licensing problem, whatever the error says)
    - whether it worked anywhere else
 2. **Simplest cause first:**
-   - wrong folder, or the wrong project: with projects in `projects/<Name>/`, a command run without `"-workingDirectory=projects/<Name>"` (or outside that folder) uses the main project's `flyway.toml`, and a pipeline with the wrong `PROJECT_PATH` deploys the wrong project. "Rules directory does not exist" in a subfolder project means its `rulesLocation` isn't `../../Rules`
+   - wrong folder, or the wrong project: with projects in `flyway-projects/<Name>/`, a command run without `"-workingDirectory=flyway-projects/<Name>"` (or outside that folder) uses the main project's `flyway.toml`, and a pipeline with the wrong `PROJECT_PATH` deploys the wrong project. "Rules directory does not exist" in a subfolder project means its `rulesLocation` isn't `../../Rules`
    - old Flyway, or not signed in
    - an unquoted dotted argument in PowerShell
    - a database, schema or file name that's slightly off (on SQL Server, sample names carry a year, such as `AdventureWorks2022`; Oracle names are uppercase; PostgreSQL and MySQL sandbox names are lowercase)

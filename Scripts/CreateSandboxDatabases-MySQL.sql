@@ -6,7 +6,7 @@
    (MariaDB: leave out --set-gtid-purged=OFF.)
 
    Your AI assistant replaces every <name> below. Then run this in PowerShell
-   in the project folder (mysql asks for your password):
+   from the top of the repo (mysql asks for your password):
      mysql -h <server> -P 3306 -u <login> -p -e "source Scripts/CreateSandboxDatabases-MySQL.sql"
 
    What it does:

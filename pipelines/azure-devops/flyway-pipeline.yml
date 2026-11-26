@@ -2,8 +2,8 @@
 # Flyway sandbox pipeline for Azure DevOps (self-hosted Windows agent)
 # Based on Flyway AutoPilot: https://github.com/red-gate/Flyway-AutoPilot-BackUp
 #
-# One project per file: the main project uses this file in place; a project in projects/<Name>/
-# uses a copy at projects/<Name>/flyway-pipeline.yml with the name, trigger path and PROJECT_PATH set.
+# One project per file: the main project uses this file in place; a project in flyway-projects/<Name>/
+# uses a copy at flyway-projects/<Name>/flyway-pipeline.yml with the name, trigger path and PROJECT_PATH set.
 # Runs when a change to the project's migrations/ reaches main, or from Run pipeline.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 #   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
@@ -18,13 +18,13 @@
 # Approvals and checks) so the deployment waits for someone to read the report.
 # ===========================
 
-name: Flyway-Sandbox-$(Build.BuildId)   # for a project in projects/<Name>/: Flyway-<Name>-$(Build.BuildId)
+name: Flyway-Sandbox-$(Build.BuildId)   # for a project in flyway-projects/<Name>/: Flyway-<Name>-$(Build.BuildId)
 
 trigger:
   branches:
     include: [ main ]
   paths:
-    include: [ migrations ]   # for a project in projects/<Name>/: projects/<Name>/migrations
+    include: [ migrations ]   # for a project in flyway-projects/<Name>/: flyway-projects/<Name>/migrations
 
 pr: none
 
@@ -34,7 +34,7 @@ pool:
 variables:
   - group: Flyway
   - name: PROJECT_PATH
-    value: '.'       # the folder holding this project's flyway.toml: '.' or 'projects/<Name>'
+    value: '.'       # the folder holding this project's flyway.toml: '.' or 'flyway-projects/<Name>'
   - name: FLYWAY_CLI_INSTALL_CHECK
     value: 'false'   # 'true' installs the Flyway CLI on the agent if it's missing
   - name: FLYWAY_INSTALL_DIRECTORY
