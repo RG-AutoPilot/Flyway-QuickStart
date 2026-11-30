@@ -19,7 +19,9 @@ How it fits together (explain only when it helps):
 
 Read `Documentation/project-profile.md`, the `[environments.*]` in `flyway.toml`, `schema-model/` and `migrations/`.
 - Fresh: go to Welcome.
-- Partway: welcome them back, say in one line what's done and what's next, ask to carry on. If the profile says they started from an existing project, carry on with "If they already have a Flyway project".
+- Partway: first make sure it's **their** setup, on a server **this computer** can reach. This folder is a Git repo, so it can hold someone else's half-finished setup. Run `flyway info -environment=development`.
+  - **It connects:** welcome them back, say in one line what's done and what's next, and ask to carry on. If the profile says they started from an existing project, carry on with "If they already have a Flyway project".
+  - **It doesn't connect, or Flyway isn't installed yet:** don't trust the profile. Ask: "This folder already holds a setup for `<server>` (databases `<names>`). Is that one you made? 1 No, start fresh (default) 2 Yes, it's mine". For 1, say what you'll clear, and with their OK clear it: the environments in `flyway.toml`, the files in `schema-model/` and `migrations/` (keep each folder's `.gitignore`), and the profile's progress and choices. Then go to Welcome. For 2, follow the troubleshoot skill to reconnect.
 - Invoked again mid-conversation: continue from the last unanswered question. Don't greet again.
 
 Never call a step done because a file exists. At the end of each phase, update `project-profile.md`: edit rows in place, record true facts only, no secrets.
@@ -76,7 +78,13 @@ Accept bundled answers and skip anything already answered.
      - **Foundational only** (Flyway deploys migrations that people write; it doesn't write them or catch drift): everything else on the list.
 
      Offer two ways on: their Redgate SE can set up a proof of concept on their platform, or they learn the workflows here first on a free SQL Server Developer Edition with a sample database, since the ideas carry over. For the second, record the platform as "SQL Server, for learning (real platform: <theirs>)" and use option 4 under "Your database".
-2. **Sandbox server:** "Which SQL Server should the sandbox databases go on? Pick one where you're an administrator and can create and delete databases. SQL Server Developer Edition on your own machine is ideal, and free; a dev/test server is fine too. Never production. What's its name, and do you sign in with Windows or a SQL login?" Note the kind. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
+2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`.
+   - **Found:** "I can see SQL Server on this computer (`<COMPUTERNAME>`): `<server name>`. Shall the sandbox databases go there? 1 Yes, this computer (default) 2 Another server (tell me its name)". If it's stopped, they start it in **Services**.
+   - **Not found:** "Which SQL Server should the sandbox databases go on? Pick one where you're an administrator and can create and delete databases. SQL Server Developer Edition on your own machine is ideal, and free; a dev/test server is fine too. Never production. What's its name?"
+
+   Then ask: "Do you sign in to it with Windows or a SQL login? 1 Windows (default) 2 SQL login".
+
+   **Check the connection and rights now,** before anything else depends on them. Ask them to connect to that server in SSMS or Azure Data Studio and run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin;`. Success is their server's name and `is_admin` = 1; ask them to tell you both. If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
 3. **Your database:** "Which existing database should the sandbox start from? It's only the source: Flyway reads its structure once and never changes it. The setup copies that structure, never the data, into a new **Dev** database: the development database, where you make changes and Flyway picks them up. How shall we bring it in?
    1. It's already on that server
    2. I have a backup file (`.bak`) of it
@@ -144,6 +152,8 @@ A file name alone (the default) works: SQL Server looks for it in its default ba
 3. Click **development**, enter the username and password, and save. If they answered 2, repeat for every environment.
 
 If they answered 1, once development is saved, copy its `user` and `password` lines in `flyway.user.toml` (git-ignored) under each other environment there. The password line is only a reference to Desktop's secret store. Tell them you did.
+
+**Check the connection:** run `flyway info -environment=development`. It should connect and list no migrations yet. If it can't reach a named instance (`<host>\<instance>`), the SQL Server Browser service is probably off: use the instance's TCP port instead (`<host>:<port>`). It's in SQL Server Configuration Manager, under the instance's **TCP/IP** protocol, **IP Addresses**, **IPAll**. Anything else: the troubleshoot skill.
 
 ## 6. Capture your database (the schema model)
 
@@ -254,7 +264,7 @@ Offer this once step 8 works and they've finished with step 9, or straight away 
      - They create an empty private repo and send you its URL.
      - You run `git remote rename origin sandbox` and `git remote add origin <url>`.
      - They run `git push -u origin main`, which may ask them to sign in.
-   - **The Redgate token:** when you reach the secrets step, say you'll open Redgate's personal access token page in their browser, then run `Start-Process 'https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts'` (macOS: `open`, Linux: `xdg-open`). Put the link in your message too. They sign in with the Redgate account that holds their Enterprise licence, create a token and copy it straight away, because it's shown only once. Then they paste it into the `FLYWAY_TOKEN` secret themselves. Never ask to see it.
+   - **The Redgate token:** when you reach the secrets step, say you'll open Redgate's personal access token page in their browser, then run `Start-Process 'https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts'` (macOS: `open`, Linux: `xdg-open`). Put the link in your message too. They sign in with the Redgate account that holds their Enterprise licence, create a token and copy it straight away, because it's shown only once. Then they paste it into the `FLYWAY_TOKEN` secret themselves. Never ask to see it. `FLYWAY_EMAIL` is the email of that same Redgate account (their Redgate ID), not another work address. On GitHub, say plainly that both are **Repository secrets** (the **Secrets** tab, **New repository secret**), not **Environment secrets**: both jobs need them, and only the deploy job runs in an environment.
    - **After 1:** walk them through the README's "Set it up on this machine", one step per message. They run the installers and registration commands and enter every secret themselves. Never run an installer yourself, and never see a token. The runner or agent runs in a terminal window as them, so Windows sign-in and Flyway work as they do now.
    - **After 2:** walk them through the README's "Use your team's…" section, one step per message. If someone else runs the tool, offer to write a short note for them listing the runner, secrets and pipeline path it needs.
 5. **First run:** they start it by hand. Nothing is pending, so it only proves the runner, licence, connections and report; they open the report from the run's artifacts. Then the real thing:
