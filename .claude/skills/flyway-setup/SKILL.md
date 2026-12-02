@@ -28,6 +28,8 @@ Never call a step done because a file exists. At the end of each phase, update `
 
 **PowerShell:** wrap every Flyway argument that contains a dot in double quotes (`"-diff.source=development"`), or Windows PowerShell splits it. Run commands from this project folder.
 
+**Writing files:** use your file-editing tool, not a shell command. If you must write a file from Windows PowerShell, write UTF-8 without a byte-order mark: `[IO.File]::WriteAllText('<full path>', $text, (New-Object Text.UTF8Encoding $false))`. `Set-Content` and `Out-File -Encoding utf8` add a hidden mark at the start of the file. Flyway Desktop then can't read `flyway.toml` ("Unknown character 65279"), even though the CLI can.
+
 **When they run something,** tell them first what success looks like, so a plain *done* is enough. Then check for yourself where you can: read what it wrote (every report has a `.json` file of the same name next to its `.html`), or run your own read-only command against development or shadow. Ask them to paste output only if it shows an error or doesn't match what you said they'd see.
 
 **Reports open themselves.** End any command you give them that writes a report with `; Invoke-Item <report>`, so it opens in their default browser as soon as Flyway finishes. On macOS use `; open <report>`, and on Linux `; xdg-open <report>`. Afterwards, read its `.json` and walk them through what it found.
@@ -78,13 +80,13 @@ Accept bundled answers and skip anything already answered.
      - **Foundational only** (Flyway deploys migrations that people write; it doesn't write them or catch drift): everything else on the list.
 
      Offer two ways on: their Redgate SE can set up a proof of concept on their platform, or they learn the workflows here first on a free SQL Server Developer Edition with a sample database, since the ideas carry over. For the second, record the platform as "SQL Server, for learning (real platform: <theirs>)" and use option 4 under "Your database".
-2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`.
+2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`. If no service is found, check whether something is listening on SQL Server's usual port, which usually means SQL Server in Docker or WSL: `Get-NetTCPConnection -LocalPort 1433 -State Listen -ErrorAction SilentlyContinue`. If so, offer `localhost` as the default.
    - **Found:** "I can see SQL Server on this computer (`<COMPUTERNAME>`): `<server name>`. Shall the sandbox databases go there? 1 Yes, this computer (default) 2 Another server (tell me its name)". If it's stopped, they start it in **Services**.
    - **Not found:** "Which SQL Server should the sandbox databases go on? Pick one where you're an administrator and can create and delete databases. SQL Server Developer Edition on your own machine is ideal, and free; a dev/test server is fine too. Never production. What's its name?"
 
    Then ask: "Do you sign in to it with Windows or a SQL login? 1 Windows (default) 2 SQL login".
 
-   **Check the connection and rights now,** before anything else depends on them. Ask them to connect to that server in SSMS or Azure Data Studio and run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin;`. Success is their server's name and `is_admin` = 1; ask them to tell you both. If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
+   **Check the connection and rights now,** before anything else depends on them. Ask them to connect to that server in SSMS or Azure Data Studio and run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin, CASE WHEN @@VERSION LIKE '%Linux%' THEN 'Linux' ELSE 'Windows' END AS runs_on, FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') AS has_full_text;`. Success is their server's name and `is_admin` = 1; ask them to tell you all four. `Linux` usually means a container: a backup file must be copied into the container (`docker cp <file> <container>:<folder>`), and you use its path inside the container. `has_full_text` = 0, usual in containers, means the server can't build full-text indexes (AdventureWorks has some). Note it in the profile; it matters only for "If a backup isn't possible". If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
 3. **Your database:** "Which existing database should the sandbox start from? It's only the source: Flyway reads its structure once and never changes it. The setup copies that structure, never the data, into a new **Dev** database: the development database, where you make changes and Flyway picks them up. How shall we bring it in?
    1. It's already on that server
    2. I have a backup file (`.bak`) of it
@@ -93,9 +95,13 @@ Accept bundled answers and skip anything already answered.
    - **1:** ask for its exact name, calling it the source database, never the dev database. For example: "What's the exact name of the database to copy from, as SSMS shows it? It's only read. Your dev database will be a new copy of it." Never guess or shorten a name: samples carry a year, such as `AdventureWorks2022`. If the name is wrong, the script lists similar ones.
    - **2:** ask them to move the `.bak` into the sandbox server's **default backup folder** and tell you its exact file name, copied rather than typed. Then fill in the file name alone. To find the folder in SSMS: right-click the server in Object Explorer, **Properties**, **Database Settings**, then **Backup** under **Database default locations**. It looks like `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\Backup`, and Windows asks for administrator permission to copy into it. A full path elsewhere works only if it's on the server (not their PC, unless their PC is the server) and the SQL Server service account can read it. Their Downloads folder almost never qualifies.
    - **3:** they back it up the usual way (in SSMS: right-click the database, Tasks, Back Up), or ask their DBA. Then they copy the `.bak` to the sandbox server and continue as in 2. If the data is sensitive, a DBA can make a dataless backup on the source server instead, following Redgate's guide (https://documentation.red-gate.com/flyway/learn-more-about-flyway/how-to-articles/use-a-sql-server-backup-to-baseline-a-database). The script treats it the same.
-   - **4:** say you'll start the download of Microsoft's AdventureWorks sample in their browser, then run:
-     `Start-Process https://github.com/Microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2016.bak`
-     `AdventureWorks2016.bak` restores on every SQL Server the script supports (2016 SP2 and later). Microsoft's other versions are on https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure; their file names all carry a year. Then continue as in 2, with `AdventureWorks2016.bak` as the file name.
+   - **4:** on Oracle, PostgreSQL or MySQL, use the sample in their notes file. On SQL Server, ask: "Which sample? 1 Chinook, a small music store with 11 tables, quickest to set up (default) 2 AdventureWorks, Microsoft's bigger sample with views and procedures"
+     - **Chinook:** say you'll download its script into `backups/` (git-ignored), then run:
+       `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_SqlServer.sql -OutFile backups\Chinook_SqlServer.sql -UseBasicParsing`
+       Warn them it replaces any database called `Chinook` on that server. Then they open it in SSMS (**File > Open > File**; give them its full path), connect to the sandbox server and run it. It runs from their PC, so a server in a container needs no copying. When they say *done*, continue as in 1, with `Chinook` as the source.
+     - **AdventureWorks:** it has full-text indexes, so if `has_full_text` was 0, suggest Chinook instead. Say you'll start the download in their browser, then run:
+       `Start-Process https://github.com/Microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2016.bak`
+       `AdventureWorks2016.bak` restores on every SQL Server the script supports (2016 SP2 and later). Microsoft's other versions are on https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure; their file names all carry a year. Then continue as in 2, with `AdventureWorks2016.bak` as the file name.
 
    It must have real tables. Never create an empty Dev database.
 4. **Size:** "Is it large or complex? For example thousands of objects, several filegroups, or references to other databases or linked servers. (1 yes, 2 no, 3 not sure)" Backup as Baseline handles both; it's built for this. Use the answer to set expectations:
@@ -124,6 +130,7 @@ Success ends with "Done." in the Messages tab. Ask them to say *done*, or paste 
 - **"Cannot open backup device" on the baseline:** use a file name alone, or a folder the service account can write to.
 - **Backup from a newer SQL Server version:** they need a sandbox server of the same version or newer.
 - **Encrypted (TDE) backup, or not enough disk space for the temporary restore:** ask a DBA for a dataless backup instead.
+- **"A database snapshot cannot be created" (Msg 1823)**, often with operating system error 31: the server's data folder can't hold the snapshot the structure copy needs. This is common with SQL Server in a container whose data folder is a Windows folder mounted into it. Don't try to fix the server. Say so in one line and switch to "If a backup isn't possible" at the end.
 
 ## 5. Connect Flyway
 
@@ -161,7 +168,7 @@ Say: "I'll read your Dev database and save its structure as files in `schema-mod
 ```powershell
 flyway diff model "-diff.source=development" "-diff.target=schemaModel"
 ```
-Summarise in plain words: roughly how many tables, views and procedures, and anything odd (for complex databases, objects that reference other databases or linked servers). Ask: "Does that look right? Anything Flyway should ignore, like another team's schema?" If yes, add it to `Filter.scpf` and run it again. If nothing was captured, Dev has no tables, so go back and fix the source. Never create objects yourself.
+Summarise in plain words: roughly how many tables, views and procedures, and anything odd (for complex databases, objects that reference other databases or linked servers). Show them where the files are, so they can open one: link the `schema-model/` folder and list its subfolders with file counts, for example `schema-model/Tables/` (71 files). Do the same whenever Flyway writes files: give each new migration's path as a link. Ask: "Does that look right? Anything Flyway should ignore, like another team's schema?" If yes, add it to `Filter.scpf` and run it again. If nothing was captured, Dev has no tables, so go back and fix the source. Never create objects yourself.
 
 **SQL Server: permissions and made-up names.** Watch for two kinds of noise, here and in every later comparison:
 - `GRANT` or `DENY` permissions they didn't expect. Permissions usually differ between Dev, Test and Prod, and a DBA or a separate script manages them.
@@ -175,7 +182,7 @@ If either shows up, offer to have Flyway ignore it. With their OK, set `ignorePe
 
 Explain in one line: "Your baseline backup is the starting point, so Flyway only deploys changes from here on."
 1. **Prove Flyway can use the backup.** Say: "I'll ask Flyway to restore your baseline into the Shadow database. It only touches Shadow and takes a minute or two." Run `flyway info -environment=shadow`. It should show Shadow at version 001. If it fails, the usual causes are a `backupFilePath` the SQL Server can't read (it's a path on the server) or a login that can't restore databases. See the troubleshoot skill.
-2. **Mark Test and Prod.** They were restored from the same backup, so they're already at the starting point and only need marking. Ask them to run this in PowerShell in this folder, not SSMS. "It records that each database is at the baseline. It changes no tables."
+2. **Mark Test and Prod.** They were restored from the same backup, so they're already at the starting point and only need marking. Ask them to run this in a terminal opened in this folder (PowerShell, Command Prompt or any other), not in SSMS. "It records that each database is at the baseline. It changes no tables."
    ```powershell
    flyway baseline -environment=Test -baselineVersion=001
    flyway baseline -environment=Prod -baselineVersion=001
@@ -197,6 +204,12 @@ Ask them to make one small, harmless change in **Dev**, such as adding a nullabl
 If something fails, follow the troubleshoot skill. Common causes: invalid objects, or objects that depend on another database or a filtered object.
 
 ## 9. Try the workflows yourself
+
+First celebrate in one line, then ask: "Your Flyway project works. What next?
+1. Try the everyday workflows yourself: deploy, check, drift and undo (default)
+2. Skip them and set up a pipeline now"
+- **2:** note in the profile that they skipped the workflows, then go to step 10. They've already said yes, so ask its first question without *Not now*.
+- **1:** carry on below.
 
 Don't walk them through the commands one by one. Say: "If you want to test out the workflows, here is a sequence of commands you can test out: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html"
 - Add one line on what fits their project: the target here is `Test`, where the page uses `test`, and the `target` and `cherryPick` versions are their own, such as `002`.
@@ -302,16 +315,22 @@ They skip the sandbox and go straight to a pipeline. Say in one line: "Great, we
    - **2:** in the pipeline file, remove `-changes`, `"-check.buildEnvironment=Check"` and the Check login arguments.
 5. **Record and go on:** in `project-profile.md`, note the starting point (existing project at its path), the target and the report environment. Then go to the Pipeline step.
 
-## If a backup isn't possible (Azure SQL Database or Managed Instance)
+## If a backup isn't possible (Azure SQL Database or Managed Instance, or the structure copy fails)
 
-Use a baseline script instead and say so in one line: "Your platform can't back up to a file, so Flyway will write the starting point as a SQL script instead." The changes:
-- **Step 4:** they create Dev, Test and Prod as copies of their database in their usual way (for example the portal's Copy), plus empty Shadow, Check and Build. Copies include data, so the source must hold nothing sensitive.
+Use a baseline script instead and say so in one line: "Flyway will write your starting point as a SQL script instead of using a backup." The changes:
+- **Step 4:** they create Dev, Test and Prod as copies of their database, plus empty Shadow, Check and Build. On Azure, they use their usual way, such as the portal's Copy. Elsewhere, they restore the backup three times in SSMS (**Restore Database**, once per name). For Chinook, they run its script three times instead, each time using Find and Replace (Ctrl+H) to change every `Chinook` to that name. Copies include data, so the source must hold nothing sensitive; a sample is fine.
 - **Step 5:** shadow, Check and Build get `provisioner = "clean"` and no resolver block.
+- **Before step 7, if `has_full_text` was 0:** say in one line that this server can't build full-text indexes, so Flyway will leave them out. With their OK, set `ignoreFullTextIndexing = true` in `flyway.toml`. After generating the baseline, search it for `CONTAINS` and `FREETEXT`; leave any procedures that use them out with `Filter.scpf`, then generate it again.
 - **Step 7, item 1:** instead, say "I'll write the baseline script into `migrations/`. It only reads Dev." Then run:
   ```powershell
   flyway diff generate "-diff.source=development" "-diff.target=empty" "-generate.types=baseline" "-generate.description=Baseline" "-generate.version=001"
   ```
-  Show the `B001…` file and summarise it. If Flyway added a timestamp to its version, use that full version, quoted, in the `baseline` commands. Item 2 is unchanged.
+  Show the `B001…` file and summarise it. If Flyway added a timestamp to its version, use that full version, quoted, in the `baseline` commands.
+- **Then prove it rebuilds Dev, before anything changes in Dev.** Say: "I'll build the Shadow database from that script and compare it with Dev. It only changes Shadow." Run `flyway diff "-diff.source=development" "-diff.target=migrations" "-diff.buildEnvironment=shadow"`. It should find no differences.
+  - **Full-text objects still fail to build** (a full-text catalog or index, or procedures using `CONTAINSTABLE` or `FREETEXTTABLE`): the server has no Full-Text Search, which is common in containers. With their OK, set `ignoreFullTextIndexing = true` in `flyway.toml`, leave the procedures out with `Filter.scpf`, generate the baseline again, and repeat the check.
+  - After changing the baseline or a filter, add `"-diff.rebuild=true"` so Flyway rebuilds Shadow instead of reusing it.
+  - Get the baseline right here. Never regenerate it after they've changed Dev, or their change becomes part of the starting point and Test and Prod no longer match it.
+- Item 2 (marking Test and Prod) is unchanged.
 
 ## Commands the user can type
 

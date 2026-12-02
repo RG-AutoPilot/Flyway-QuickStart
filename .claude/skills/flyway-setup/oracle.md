@@ -11,6 +11,22 @@ Redgate recommends one pluggable database (PDB) per environment, each holding th
 - Start with one schema. The user that connects to Dev must own that schema.
 - Shadow, Check and Build stay empty, but the schema user must exist in each.
 
+## A sample (SKILL.md step 3, option 4)
+
+Oracle's own HR sample schema (https://github.com/oracle-samples/db-sample-schemas): 7 tables, a view, sequences, procedures and triggers. It needs Oracle 19c or later; Oracle Database Free is fine.
+1. Say you'll download Oracle's sample schemas into `backups/` (git-ignored) and unzip them, then run:
+   ```powershell
+   New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://github.com/oracle-samples/db-sample-schemas/archive/refs/tags/v23.3.zip -OutFile backups\db-sample-schemas.zip -UseBasicParsing; Expand-Archive backups\db-sample-schemas.zip -DestinationPath backups -Force
+   ```
+   HR's scripts are in `backups\db-sample-schemas-23.3\human_resources`.
+2. They install HR into an existing PDB that isn't one of the sandbox's (Oracle Database Free's is `FREEPDB1`), signed in as `SYSTEM` or another user that can create users. In PowerShell, in that folder:
+   ```
+   sqlplus system@//<host>:<port>/<pdb> @hr_install.sql
+   ```
+   With SQLcl, use `sql` instead of `sqlplus`. If neither is recognised, ask for the folder it's installed in, or they install SQLcl (https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/).
+   It asks for SYSTEM's password, then a new password for HR, a tablespace (Enter keeps the default) and whether to overwrite an existing HR schema. Warn them first that the default, YES, replaces any HR schema in that PDB. The passwords stay with them.
+3. It ends with a row-count check and "The installation of the sample schema is now finished". Then continue as option 1: the source schema is `HR` in that PDB.
+
 ## Bring in their database with Data Pump (they run it; SKILL.md step 4)
 
 They need `expdp` and `impdp` on the machine they run them from (Oracle Instant Client Tools; see "Install Oracle Data Pump Tools" on the page above). Leave the password out of the command so Data Pump prompts for it. Never put it in a file.
