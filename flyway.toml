@@ -134,20 +134,21 @@ skipIntegrityChecksForForeignKeys = false
 transportClrDataTypesAsBinary = false
 
 # ---------------------------------------------------------------------------
-# ENVIRONMENTS - intentionally empty. Your AI assistant replaces this template
-# with all six during setup. Keep these names: the pipelines use them.
-#   development  where you make changes
-#   shadow       scratch: Flyway rebuilds it to write migrations
-#   Check        scratch: used by `flyway check`
-#   Build        scratch: the pipeline rebuilds it from scratch
+# ENVIRONMENTS - intentionally empty. Your AI assistant adds all six during
+# setup, pointing at the sandbox databases on your server.
+# Keep these names: the pipelines use them.
+#   development  Dev: where you make changes
+#   shadow       scratch: Flyway restores it from the baseline to write migrations
+#   Check        scratch: used by `flyway check` for the change report
+#   Build        scratch: a spare Flyway can rebuild
 #   Test         first deployment target
 #   Prod         last deployment target (a SANDBOX "prod", never a real one)
 #
-# Template (integratedSecurity keeps passwords out of this file):
+# Template (integratedSecurity keeps passwords out of the file):
 #
-# [environments.development]
+# [environments.Test]
 # url = "jdbc:sqlserver://<server>;databaseName=<database>;encrypt=optional;integratedSecurity=true;trustServerCertificate=true"
 #
-# shadow, Check and Build also get  provisioner = "backup"  and a
-# [environments.<name>.resolvers.backup] block pointing at the baseline backup.
+# shadow, Check and Build also get provisioner = "backup" and a resolver block
+# pointing at the dataless baseline backup (Backup as Baseline).
 # ---------------------------------------------------------------------------

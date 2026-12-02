@@ -10,6 +10,7 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
 - Never run SQL against their databases. Give them a script, and ask for the result (error text, never data).
 - Use `flyway info` on `development` or `shadow` to test a connection, not `flyway testConnection`.
 - Calm and clear: one question per message, and say what you're checking and why.
+- Short: what's wrong in one plain sentence, then the fix or the choice. No headings or lists of what you know and don't know. Offer *more* for the detail.
 - **Two tries, then hand over.** If a fix hasn't worked after two attempts, stop guessing and write the report.
 
 ## Method
@@ -36,6 +37,8 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    | Install, sign-in, licence, Git, Desktop, proxy, SQL Server connection, runner | Library file 23 (ignore its `testConnection` line) |
    | Backup as Baseline, baseline script, restore | Library file 07; `Scripts/CreateSandboxDatabases.sql` (other platforms: their `CreateSandboxDatabases-*.sql`) |
    | `flyway.toml`, environments, filters, shadow | Library file 10 |
+   | Desktop can't open the project: "TomlError: Unknown character 65279" | A hidden byte-order mark at the start of `flyway.toml`, usually from a file written with Windows PowerShell. Rewrite the file as UTF-8 without one (`SKILL.md`, "Writing files"), then they open the project again |
+   | "A database snapshot cannot be created" (Msg 1823), or the shadow can't be built from a baseline script because of full-text objects | `SKILL.md`, "If a backup isn't possible": a baseline script instead, with full-text objects left out |
    | `flyway --version` complains about a setting in `flyway.toml` | Flyway is too old: update it, don't edit the file |
    | `Error parsing config file` (for example `Duplicate table`) in a project made with `flyway init` | The setup added a table header `init` had already written. Merge the keys into the existing table (`SKILL.md`, "Add a database project", item 5) |
    | Pipeline failure | `pipelines/README.md` and the tool's `README.md`; library files 11, 12 and 13 |

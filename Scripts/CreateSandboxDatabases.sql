@@ -29,8 +29,8 @@
 SET NOCOUNT ON;
 
 DECLARE @SourceDatabase     sysname       = N'';  -- your database on this server, OR leave empty and use the next line
-DECLARE @SourceBackupFile   nvarchar(400) = N'';  -- the exact file name, e.g. N'AdventureWorksLT2016.bak' (in the default backup folder) or N'D:\Backups\Sales.bak', as this server sees it
-DECLARE @Prefix             sysname       = N'<Prefix>';                       -- 'Sales' gives Sales_Dev, Sales_Test ...
+DECLARE @SourceBackupFile   nvarchar(400) = N'';  -- the exact file name, e.g. N'AdventureWorks2016.bak' (in the default backup folder) or N'D:\Backups\Sales.bak', as this server sees it
+DECLARE @Prefix             sysname       = N'<Prefix>';                    -- 'Sales' gives Sales_Dev, Sales_Test ...
 DECLARE @BaselineBackupFile nvarchar(400) = N'<Prefix>_FlywayBaseline.bak'; -- a file name alone goes in the server's default backup folder
 
 DECLARE @TempSource   sysname       = @Prefix + N'_FlywayTempSource',
@@ -158,6 +158,7 @@ END;
 IF DB_ID(@Clone) IS NULL
 BEGIN
     PRINT N'Stopped: the structure copy failed. See the messages above.';
+    PRINT N'"A database snapshot cannot be created" (Msg 1823) means this server''s data folder can''t hold the snapshot the copy needs. That''s common with SQL Server in a container whose data folder is a Windows folder. Tell your assistant: it will switch to a baseline script instead.';
     RETURN;
 END;
 

@@ -20,11 +20,19 @@ On Oracle Database Free, the root container's service is `FREE` and the database
 
 ## Sample database (option 4)
 
-Use Oracle's own **HR** sample schema (Oracle Database 19c and later) from https://github.com/oracle-samples/db-sample-schemas. Don't offer AdventureWorks on Oracle: it's a SQL Server backup.
-1. They download the latest release from https://github.com/oracle-samples/db-sample-schemas/releases/latest (the **Source code (zip)** file) and unzip it.
-2. Install HR in a PDB that is **not** one of the sandbox PDBs, for example `FREEPDB1`. That PDB becomes the source. Warn them first: if an `HR` schema already exists there, the script drops it and installs a fresh one.
-3. In SQLcl or SQL*Plus, from the `human_resources` folder, connected as a user who can create users (`SYSTEM` or `ADMIN`) to that PDB, they run `@hr_install.sql`. It asks for a password for the new `HR` user, which they type themselves and never share, and a tablespace (press Enter for the default).
-4. Carry on with `HR` as the schema and that PDB as the source.
+Oracle's own HR sample schema (https://github.com/oracle-samples/db-sample-schemas): 7 tables, a view, sequences, procedures and triggers. It needs Oracle 19c or later; Oracle Database Free is fine.
+1. Say you'll download Oracle's sample schemas into `backups/` (git-ignored) and unzip them, then run:
+   ```powershell
+   New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://github.com/oracle-samples/db-sample-schemas/archive/refs/tags/v23.3.zip -OutFile backups\db-sample-schemas.zip -UseBasicParsing; Expand-Archive backups\db-sample-schemas.zip -DestinationPath backups -Force
+   ```
+   HR's scripts are in `backups\db-sample-schemas-23.3\human_resources`.
+2. They install HR into an existing PDB that isn't one of the sandbox's (Oracle Database Free's is `FREEPDB1`), signed in as `SYSTEM` or another user that can create users. In PowerShell, in that folder:
+   ```
+   sqlplus system@//<host>:<port>/<pdb> @hr_install.sql
+   ```
+   With SQLcl, use `sql` instead of `sqlplus`. If neither is recognised, ask for the folder it's installed in, or they install SQLcl (https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/).
+   It asks for SYSTEM's password, then a new password for HR, a tablespace (Enter keeps the default) and whether to overwrite an existing HR schema. Warn them first that the default, YES, replaces any HR schema in that PDB. The passwords stay with them.
+3. It ends with a row-count check and "The installation of the sample schema is now finished". Then continue as option 1: the source schema is `HR` in that PDB.
 
 ## Create the sandbox PDBs and bring in the structure (they run it; SKILL.md step 4)
 
