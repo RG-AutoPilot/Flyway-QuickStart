@@ -146,6 +146,6 @@ Item 2 (the user marks Test and Prod at 001) is unchanged.
 ## Differences in the later steps
 
 - **Filters:** there's no `Filter.scpf`. To leave objects out, use Flyway Desktop's filter, which writes `filter.rgf`.
-- **Code review (`-code`):** works as it is, because `sqlfluff.cfg` uses the generic `ansi` dialect. If it reports parsing errors on valid code, set `dialect = postgres` or `dialect = mysql` there. If other projects in the repo share that file (`flyway-projects/`), copy it into this project's folder instead, change the copy, and point this project's `rulesConfig` at it, so the other projects keep theirs.
+- **Code review (`-code`):** works as it is, because `sqlfluff.cfg` uses the generic `ansi` dialect. If it reports parsing errors on valid code, set `dialect = postgres` or `dialect = mysql` there. Until then, every project points at the shared file (`../../sqlfluff.cfg` from `flyway-projects/<Name>/`). Only when you change the dialect and other projects share the file, copy it into this project's folder, change the copy, and point this project's `rulesConfig` at it, so the other projects keep theirs.
 - **Drift check (POC workflow):** the manual change is an `ALTER TABLE … ADD` run in psql or pgAdmin, or in mysql or MySQL Workbench.
 - **Pipeline:** set the `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD` secrets, because these logins always have passwords. The check report empties Check (the clean provisioner), then runs the `B001` script and the migrations on it.
