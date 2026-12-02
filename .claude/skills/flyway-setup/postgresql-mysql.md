@@ -13,7 +13,9 @@ Cloud versions, EnterpriseDB, YugabyteDB and TimescaleDB follow the PostgreSQL n
 ## About your database (SKILL.md step 3)
 
 - **Sandbox server**, instead of SKILL.md's question: "Which PostgreSQL (or MySQL) server should the sandbox databases go on? Pick one where you can create and drop databases. A free local install on your own machine is ideal; a dev/test server is fine too. Never production. What's its host name and port, and which login will you use?" Default ports: 5432 (PostgreSQL), 3306 (MySQL). An admin login (`postgres` or `root`) keeps the restore simple. As with SQL Server, check this computer first: on Windows, run `Get-Service -Name 'postgresql*'` (or `'MySQL*','MariaDB*'`) and, if one is found, offer `localhost` and its default port as the default answer.
-- **Your database:** the same four options, with a dump file in place of a `.bak`. Samples: Pagila's `pagila-schema.sql` is already a dataless backup for PostgreSQL. For MySQL, they install Sakila on the sandbox server with its own scripts, then use option 1.
+- **Your database:** the same four options, with a dump file in place of a `.bak`. Option 4, a sample:
+  - **PostgreSQL:** Pagila's schema file is already a dataless backup. Say you'll download it into `backups/` (git-ignored), then run `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://raw.githubusercontent.com/devrimgunduz/pagila/master/pagila-schema.sql -OutFile backups\pagila_schema.sql -UseBasicParsing`. Then continue as "They already have a dump", with `pagila` as the name.
+  - **MySQL:** Chinook, a small music store with 11 tables. Say you'll download its script into `backups/`, then run `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_MySql.sql -OutFile backups\Chinook_MySql.sql -UseBasicParsing`. Warn them it replaces any database called `Chinook`. Then they run `mysql -h <host> -P <port> -u <login> -p -e "source backups/Chinook_MySql.sql"` in this folder, or open it in MySQL Workbench (**File > Run SQL Script**). Then use option 1, with `Chinook` as the source. Sakila is a bigger alternative, installed with its own scripts.
 - **Size:** in the question, use "thousands of objects, or references to other databases" as the examples.
 - **Names:** lowercase with underscores, `<name>_dev`, `_test`, `_prod`, `_shadow`, `_check` and `_build`. PostgreSQL folds unquoted names to lowercase, and lowercase avoids case trouble on MySQL too.
 
@@ -21,7 +23,7 @@ Cloud versions, EnterpriseDB, YugabyteDB and TimescaleDB follow the PostgreSQL n
 
 They need the command-line tools on the machine they run them from: `pg_dump` and `psql` come with PostgreSQL, and `mysqldump` and `mysql` with MySQL. If PowerShell doesn't recognise one, ask them for the folder it's installed in (for example `C:\Program Files\PostgreSQL\17\bin`) and give the command with the full path, starting `& "…\psql.exe"`. Don't search the machine. The tools ask for the password; never put it in a command or a file.
 
-Commands write to `backups/` in this folder, which is git-ignored. Use `-f` or `-r` for output files, never `>`: Windows PowerShell's `>` writes UTF-16, which the restore can't read.
+Commands write to `backups/` in this folder, which is git-ignored. If it doesn't exist yet, create it first (`New-Item -ItemType Directory -Force backups`), since the dump tools don't. Use `-f` or `-r` for output files, never `>`: Windows PowerShell's `>` writes UTF-16, which the restore can't read.
 
 1. **The dataless backup.** "No data" means the dump holds table definitions, views and code, but no rows.
    - PostgreSQL: `pg_dump -h <source host> -p <port> -U <login> --schema-only --no-owner --no-privileges -f backups/<name>_schema.sql <source database>`

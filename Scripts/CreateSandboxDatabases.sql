@@ -158,6 +158,7 @@ END;
 IF DB_ID(@Clone) IS NULL
 BEGIN
     PRINT N'Stopped: the structure copy failed. See the messages above.';
+    PRINT N'"A database snapshot cannot be created" (Msg 1823) means this server''s data folder can''t hold the snapshot the copy needs. That''s common with SQL Server in a container whose data folder is a Windows folder. Tell your assistant: it will switch to a baseline script instead.';
     RETURN;
 END;
 
