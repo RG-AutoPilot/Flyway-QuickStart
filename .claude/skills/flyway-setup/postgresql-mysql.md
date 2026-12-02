@@ -14,7 +14,7 @@ Cloud versions, EnterpriseDB, YugabyteDB and TimescaleDB follow the PostgreSQL n
 
 - **Sandbox server**, instead of SKILL.md's question: "Which PostgreSQL (or MySQL) server should the sandbox databases go on? Pick one where you can create and drop databases. A free local install on your own machine is ideal; a dev/test server is fine too. Never production. What's its host name and port, and which login will you use?" Default ports: 5432 (PostgreSQL), 3306 (MySQL). An admin login (`postgres` or `root`) keeps the restore simple. As with SQL Server, check this computer first: on Windows, run `Get-Service -Name 'postgresql*'` (or `'MySQL*','MariaDB*'`) and, if one is found, offer `localhost` and its default port as the default answer.
 - **Your database:** the same four options, with a dump file in place of a `.bak`. Option 4, a sample:
-  - **PostgreSQL:** Pagila's schema file is already a dataless backup. Say you'll download it into `backups/` (git-ignored), then run `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://raw.githubusercontent.com/devrimgunduz/pagila/master/pagila-schema.sql -OutFile backups\pagila_schema.sql -UseBasicParsing`. Then continue as "They already have a dump", with `pagila` as the name.
+  - **PostgreSQL:** Pagila's schema file is already a dataless backup. Say you'll download it into `backups/` (git-ignored), then run `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://raw.githubusercontent.com/devrimgunduz/pagila/master/pagila-schema.sql -OutFile backups\pagila_schema.sql -UseBasicParsing`. Then continue as "They already have a dump", with `pagila` as the name. Before offering it, check what its README asks for: PostgreSQL 18 or later, the `pgvector` extension, and a superuser role called `postgres`. If their server can't meet those, or Pagila fails to load, offer Chinook instead: https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_PostgreSql.sql, downloaded into `backups/` the same way and run in `psql` (it uses `\c`, so pgAdmin's query tool won't do). It creates a database called `chinook` and drops any existing one of that name, so warn them first. It loads sample rows too, which is fine because it's only the source: the sandbox copies take its structure, never its data. Then use option 1, with `chinook` as the source.
   - **MySQL:** Chinook, a small music store with 11 tables. Say you'll download its script into `backups/`, then run `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_MySql.sql -OutFile backups\Chinook_MySql.sql -UseBasicParsing`. Warn them it replaces any database called `Chinook`. Then they run `mysql -h <host> -P <port> -u <login> -p -e "source backups/Chinook_MySql.sql"` in this folder, or open it in MySQL Workbench (**File > Run SQL Script**). Then use option 1, with `Chinook` as the source. Sakila is a bigger alternative, installed with its own scripts.
 - **Size:** in the question, use "thousands of objects, or references to other databases" as the examples.
 - **Names:** lowercase with underscores, `<name>_dev`, `_test`, `_prod`, `_shadow`, `_check` and `_build`. PostgreSQL folds unquoted names to lowercase, and lowercase avoids case trouble on MySQL too.
@@ -23,14 +23,14 @@ Cloud versions, EnterpriseDB, YugabyteDB and TimescaleDB follow the PostgreSQL n
 
 They need the command-line tools on the machine they run them from: `pg_dump` and `psql` come with PostgreSQL, and `mysqldump` and `mysql` with MySQL. If PowerShell doesn't recognise one, ask them for the folder it's installed in (for example `C:\Program Files\PostgreSQL\17\bin`) and give the command with the full path, starting `& "…\psql.exe"`. Don't search the machine. The tools ask for the password; never put it in a command or a file.
 
-Commands write to `backups/` in this folder, which is git-ignored. If it doesn't exist yet, create it first (`New-Item -ItemType Directory -Force backups`), since the dump tools don't. Use `-f` or `-r` for output files, never `>`: Windows PowerShell's `>` writes UTF-16, which the restore can't read.
+Commands write to `backups/` in this folder, which ships with the project; everything put in it is git-ignored. Use `-f` or `-r` for output files, never `>`: Windows PowerShell's `>` writes UTF-16, which the restore can't read.
 
 1. **The dataless backup.** "No data" means the dump holds table definitions, views and code, but no rows.
    - PostgreSQL: `pg_dump -h <source host> -p <port> -U <login> --schema-only --no-owner --no-privileges -f backups/<name>_schema.sql <source database>`
    - MySQL: `mysqldump -h <source host> -P <port> -u <login> -p --no-data --routines --events --triggers --set-gtid-purged=OFF -r backups/<name>_schema.sql <source database>` (MariaDB: leave out `--set-gtid-purged=OFF`)
    - `--no-owner --no-privileges` leave out the source's logins and grants, which the sandbox server won't have.
    - **They already have a dump:** a schema-only `.sql` file goes straight into `backups/`. A PostgreSQL custom-format dump (`.dump`, `.backup`) becomes a dataless script with `pg_restore --schema-only --no-owner --no-privileges -f backups/<name>_schema.sql <file>`. A plain dump with data: they restore it on the sandbox server their usual way first, then use option 1.
-2. **The script.** Fill in the values at the top of `Scripts/CreateSandboxDatabases-PostgreSQL.sql` or `Scripts/CreateSandboxDatabases-MySQL.sql` and tell them you did. Then ask them to run it in PowerShell in this folder:
+2. **The script.** PostgreSQL: fill in the name at the top of `Scripts/CreateSandboxDatabases-PostgreSQL.sql`. MySQL: replace every `<name>` in `Scripts/CreateSandboxDatabases-MySQL.sql`, including the comments (MySQL scripts can't hold a variable database name). Tell them you did. Then ask them to run it in PowerShell in this folder:
    - PostgreSQL: `psql -h <host> -p <port> -U <login> -d postgres -f Scripts/CreateSandboxDatabases-PostgreSQL.sql` (it may ask for the password again when it switches database)
    - MySQL: `mysql -h <host> -P <port> -u <login> -p -e "source Scripts/CreateSandboxDatabases-MySQL.sql"`
 
@@ -46,7 +46,9 @@ Ask them to say *done*, or paste the error. Simplest cause first:
 
 ## Connect Flyway (SKILL.md step 5)
 
-The shipped `flyway.toml` is for SQL Server. With the user's agreement, replace everything above the environments section with this. Keep the existing `id`, and drop the `[flyway.sqlserver…]` and `[redgateCompare.sqlserver…]` sections:
+**A project in `flyway-projects/<Name>/`** (made with `flyway init`, see `SKILL.md` "Add a database project"): skip the block below, because `init` already wrote the platform settings and the setup added the sandbox ones. Go straight to the six environments.
+
+**The main project:** the shipped `flyway.toml` is for SQL Server. With the user's agreement, replace everything above the environments section with this. Keep the existing `id`, and drop the `[flyway.sqlserver…]` and `[redgateCompare.sqlserver…]` sections:
 ```toml
 databaseType = "PostgreSql"   # MySQL: "MySql"
 id = "<keep the existing id>"
@@ -65,8 +67,10 @@ validateMigrationNaming = true
   buildEnvironment = "Check"
 
 [flywayDesktop]
+enableMigrations = true
 developmentEnvironment = "development"
 shadowEnvironment = "shadow"
+deploymentPlatform = "PowerShell"
 
   [flywayDesktop.generate]
   undoScripts = true
@@ -88,10 +92,34 @@ Then add the six environments. Shadow, Check and Build get `provisioner = "clean
   ```
   For `schemas`, read the dump in `backups/`: list each schema it creates (`CREATE SCHEMA` lines), plus `public` if it has objects there. Flyway keeps its history table in the first one.
 - **MySQL:** a schema is a database. So the URL names no database, and `schemas` names it, as in Redgate's AutoPilot for MySQL. The migrations Flyway writes don't name the schema, so the same script runs on each environment.
+  Each environment names its own database in `schemas`, so write all six out in full:
   ```toml
   [environments.development]
   url = "jdbc:mysql://<host>:3306"
   schemas = [ "<name>_dev" ]
+
+  [environments.shadow]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_shadow" ]
+  provisioner = "clean"
+
+  [environments.Check]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_check" ]
+  provisioner = "clean"
+
+  [environments.Build]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_build" ]
+  provisioner = "clean"
+
+  [environments.Test]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_test" ]
+
+  [environments.Prod]
+  url = "jdbc:mysql://<host>:3306"
+  schemas = [ "<name>_prod" ]
   ```
 
 Logins always go through Flyway Desktop: use the SQL login steps in `SKILL.md` step 5. Then run `flyway info -environment=development` to check the connection before going on. MySQL 8 sign-in errors:
@@ -113,6 +141,6 @@ Item 2 (the user marks Test and Prod at 001) is unchanged.
 ## Differences in the later steps
 
 - **Filters:** there's no `Filter.scpf`. To leave objects out, use Flyway Desktop's filter, which writes `filter.rgf`.
-- **Code review (`-code`):** works as it is, because `sqlfluff.cfg` uses the generic `ansi` dialect. If it reports parsing errors on valid code, set `dialect = postgres` or `dialect = mysql` there.
+- **Code review (`-code`):** works as it is, because `sqlfluff.cfg` uses the generic `ansi` dialect. If it reports parsing errors on valid code, set `dialect = postgres` or `dialect = mysql` there. Until then, every project points at the shared file (`../../sqlfluff.cfg` from `flyway-projects/<Name>/`). Only when you change the dialect and other projects share the file, copy it into this project's folder, change the copy, and point this project's `rulesConfig` at it, so the other projects keep theirs.
 - **Drift check (POC workflow):** the manual change is an `ALTER TABLE … ADD` run in psql or pgAdmin, or in mysql or MySQL Workbench.
 - **Pipeline:** set the `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD` secrets, because these logins always have passwords. The check report empties Check (the clean provisioner), then runs the `B001` script and the migrations on it.

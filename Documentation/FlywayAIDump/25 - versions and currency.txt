@@ -200,9 +200,9 @@ Engine 12.0.0 (28 January 2026), breaking changes from 11. Redgate's guide is "F
 
 | Tool | How |
 |---|---|
-| Flyway CLI | `flyway version` (or `flyway --version`), and read the edition it reports. `-outputType=json` gives `"edition" : "ENTERPRISE"` |
+| Flyway CLI | `flyway --version`, and read the edition it reports. `flyway version -outputType=json` gives `"edition" : "ENTERPRISE"` |
 | Flyway Desktop | The About entry in Flyway Desktop's Help menu (confirm the menu wording in your build). The Desktop release notes name the bundled engine build |
-| GitHub Actions runner | Run `flyway version` as the first step of the job |
+| GitHub Actions runner | Run `flyway --version` as the first step of the job |
 | SQL Compare, SQL Data Compare | Help > About in each tool |
 | SQL Prompt | The About entry in SQL Prompt's menu in SSMS or Visual Studio |
 

@@ -1,7 +1,9 @@
 // Flyway sandbox pipeline for Jenkins (Windows agent). The simplest version:
 //   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 //   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
-// Set up: pipelines/jenkins/README.md. Test and Check are environment names in flyway.toml.
+// Set up: pipelines/jenkins/README.md. Test and Check are environment names in the project's flyway.toml.
+// One project per Jenkins job: the main project uses this file in place; a project in flyway-projects/<Name>/
+// uses a copy at flyway-projects/<Name>/Jenkinsfile with PROJECT_PATH set.
 
 pipeline {
    agent any
@@ -11,6 +13,9 @@ pipeline {
    }
 
    environment {
+      // The folder holding this project's flyway.toml: '.' or 'flyway-projects/<Name>'.
+      // -workingDirectory makes Flyway read that project, and write the report into its reports/ folder.
+      PROJECT_PATH = '.'
       // Jenkins credentials, kind "Secret text", with these IDs
       FLYWAY_EMAIL = credentials('FLYWAY_EMAIL')
       FLYWAY_TOKEN = credentials('FLYWAY_TOKEN') // a Redgate personal access token
@@ -23,18 +28,32 @@ pipeline {
       stage('Check') {
          steps {
             powershell 'flyway auth -IAgreeToTheEula "-email=$env:FLYWAY_EMAIL" "-token=$env:FLYWAY_TOKEN"'
-            powershell 'flyway check -dryrun -changes -drift -code -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-check.buildEnvironment=Check" "-environments.Check.user=$env:TARGET_DATABASE_USERNAME" "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD" "-reportFilename=reports/Test-check.html"'
+            // A blank login means Windows sign-in, so it's only passed when the credentials are set.
+            powershell '''
+               $login = @()
+               if ($env:TARGET_DATABASE_USERNAME) {
+                  $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD",
+                           "-environments.Check.user=$env:TARGET_DATABASE_USERNAME", "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD"
+               }
+               flyway check "-workingDirectory=$env:PROJECT_PATH" -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html" @login
+            '''
          }
          post {
             always {
-               archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true
+               archiveArtifacts artifacts: '**/reports/**', allowEmptyArchive: true // the project's reports/ folder
             }
          }
       }
 
       stage('Deploy to Test') {
          steps {
-            powershell 'flyway info migrate info -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-migrate.saveSnapshot=true"'
+            powershell '''
+               $login = @()
+               if ($env:TARGET_DATABASE_USERNAME) {
+                  $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD"
+               }
+               flyway info migrate info "-workingDirectory=$env:PROJECT_PATH" -environment=Test "-migrate.saveSnapshot=true" @login
+            '''
          }
       }
    }

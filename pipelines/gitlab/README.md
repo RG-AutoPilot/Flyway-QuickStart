@@ -23,3 +23,7 @@ GitLab.com hosts the project; the runner (the program that runs the jobs) runs o
 - **Runner:** a Windows shell runner that can reach the database server, with the Flyway CLI on its `PATH`. If it only takes tagged jobs, add `tags: [ <its tag> ]` to both jobs. With Windows sign-in, the runner's account needs access to the databases.
 - **Variables and configuration file:** as in steps 2 and 3 above.
 - **Pipeline file in a separate project:** the pipeline can still run in the code's project. Set its CI/CD configuration file to `pipelines/gitlab/flyway.gitlab-ci.yml@<group>/<pipelines project>`. The people running it need access to both projects.
+
+## Another project in this repo
+
+GitLab runs one CI/CD configuration file per GitLab project. So once the repo has a project in `flyway-projects/<Name>/`, change the configuration file (step 2) to `pipelines/gitlab/projects.gitlab-ci.yml`, and add a job for the new project there by copying the commented example: its `changes` path is `flyway-projects/<Name>/migrations/**/*` and `PROJECT_PATH` is `flyway-projects/<Name>`. Each job starts `flyway.gitlab-ci.yml` as a child pipeline for its project, when that project's migrations change, or for every project from **Run pipeline**. The variables and runner are shared.

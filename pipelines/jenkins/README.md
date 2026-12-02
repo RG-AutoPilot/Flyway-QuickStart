@@ -31,3 +31,7 @@ Jenkins runs what's committed, so commit each new migration.
 - **Agent:** a Windows agent that can reach the database server, with the Flyway CLI on its `PATH`. With Windows sign-in, the agent's account needs access to the databases. To pin the pipeline to it, change `agent any` to `agent { label '<its label>' }`.
 - **Secrets and job:** as in steps 5 and 6 above. Jenkins needs the Pipeline, Git and Credentials Binding plugins (all in the suggested set).
 - **Pipeline file in a separate repo:** point the job at the pipelines repo and its path to this file. Then add a first step to the Check stage that fetches the code into the workspace, for example `git url: '<code repo URL>', branch: 'main'`.
+
+## Another project in this repo
+
+For a project in `flyway-projects/<Name>/`, copy `Jenkinsfile` to `flyway-projects/<Name>/Jenkinsfile` and set `PROJECT_PATH = 'flyway-projects/<Name>'` in it. Then add a second job as in step 6, named `Flyway-<Name>`, with **Script Path** `flyway-projects/<Name>/Jenkinsfile`. It uses the same credentials. Each job checks the whole repo for new commits, so a commit to one project also starts the other project's job. That one then finds nothing to deploy, so it's harmless.

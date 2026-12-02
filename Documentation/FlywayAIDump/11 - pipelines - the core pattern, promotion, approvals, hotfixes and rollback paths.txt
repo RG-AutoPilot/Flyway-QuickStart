@@ -207,7 +207,7 @@ set -euo pipefail
 ENV=production
 CFG="-configFiles=ci/${ENV}.toml"
 
-flyway version
+flyway --version
 flyway check -drift $CFG -environment=$ENV "-check.failOnDrift=true" -reportFilename=reports/${ENV}-drift
 flyway check -dryrun $CFG -environment=$ENV -reportFilename=reports/${ENV}-preview
 ```

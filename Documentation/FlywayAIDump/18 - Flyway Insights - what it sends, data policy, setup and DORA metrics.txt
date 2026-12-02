@@ -226,7 +226,7 @@ Keep evidence in systems you control (file 17). For delivery metrics without a h
 
 - "Is Insights on for this environment?" Check the root `publishResult` and the environment's `[environments.<name>.flyway]` table in `flyway.toml`, then `FLYWAY_PUBLISH_RESULT` and `-publishResult` in the workflow.
 - "Why is my deployment missing?" Publishing off for that run, the token not mapped, no outbound access, the open-source edition, or the pipeline's Redgate ID isn't in the organization.
-- "Why does Insights show nothing at all?" Two causes to rule out first. The run used the open-source edition, which ignores `publishResult` from engine 13.2.0; usually licensing didn't reach the runner, so check the edition with `flyway version` in that job (file 23, section 2). Or the project still uses a `.conf` file: Redgate's Pipelines quickstart says "The service does not work with older flyway.conf files." Convert it to `flyway.toml` (file 10).
+- "Why does Insights show nothing at all?" Two causes to rule out first. The run used the open-source edition, which ignores `publishResult` from engine 13.2.0; usually licensing didn't reach the runner, so check the edition with `flyway --version` in that job (file 23, section 2). Or the project still uses a `.conf` file: Redgate's Pipelines quickstart says "The service does not work with older flyway.conf files." Convert it to `flyway.toml` (file 10).
 - "Why is lead time empty?" No timestamp in the filenames, or a state-based project.
 - "Show leadership our numbers." Filter to production and state the section 9 definitions beside the figures.
 

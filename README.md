@@ -16,7 +16,7 @@ Already have a Flyway Enterprise project? Skip the sandbox and go straight to a 
 
 Your assistant asks one question at a time and writes the configuration. It gives you anything you need to run yourself (a SQL script and a few Flyway commands) and explains each one first. When you've run something, just reply **done**. Paste the output only if something goes wrong. Reports open in your browser by themselves. If the assistant doesn't pick up the instructions on its own, say **"Read AGENTS.md and start."**
 
-Handy replies at any point: **done**, **where am I**, **desktop** (download Flyway Desktop, or open the project in it), **pipeline**, **problem** and **end**.
+Handy replies at any point: **done**, **where am I**, **desktop** (download Flyway Desktop, or open the project in it), **pipeline**, **new project** (add another database as its own project), **problem** and **end**.
 
 **If your assistant asks about an MCP server called `flyway`:** it's optional. This folder registers Redgate's Flyway MCP server (preview) in `.mcp.json`, so assistants that support it, such as Claude Code and VS Code with Copilot, can call Flyway's development tools directly. The setup doesn't need it. It only works once Flyway is installed and your databases are connected, so ignore any error from it until then.
 
@@ -39,6 +39,10 @@ Handy replies at any point: **done**, **where am I**, **desktop** (download Flyw
    - **Set it up on your machine:** the assistant sets the whole thing up for you, out of the box. It writes the pipeline, prepares the repo and walks you through installing GitHub Actions, Azure DevOps, Jenkins or GitLab.
    - **Use your team's tool:** it fits the pipeline to the tool you already have, including when the pipeline lives in a different repo from the code.
 
+### More than one database
+
+Each database is its own Flyway project. The first lives at the top of the repo. Say **new project** to add another: the assistant asks for a name and the platform, runs `flyway init` to create it in `flyway-projects/<Name>/`, and guides you through the same setup for it. Each project has its own settings, schema model, migrations and progress file, and its own pipeline pointed at its folder. They share the code-review rules, scripts and pipeline templates. See `flyway-projects/README.md`.
+
 ### If you already have a Flyway project
 
 The assistant reads your project's `flyway.toml` (never your passwords) and asks which test environment the pipeline should deploy to. If the report has no scratch database to rebuild, it helps you add one. Then it writes the pipeline into your project, with your environment names. It won't set up deployments to production.
@@ -50,7 +54,7 @@ The assistant reads your project's `flyway.toml` (never your passwords) and asks
 - It never asks for passwords or tokens. You enter those in Flyway Desktop or as pipeline secrets.
 - It commits only when you agree. You run the installers, register any runner and push your code.
 
-Progress is saved in `Documentation/project-profile.md`, so you can stop and pick up later.
+Progress is saved in `Documentation/project-profile.md` (and `flyway-projects/<Name>/project-profile.md` for each further project), so you can stop and pick up later.
 
 ## What's in here
 
@@ -58,9 +62,10 @@ Progress is saved in `Documentation/project-profile.md`, so you can stop and pic
 |---|---|
 | `AGENTS.md` | Instructions your AI assistant reads. `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` point to it |
 | `.claude/skills/` | The guided setup and troubleshooting playbooks |
-| `flyway.toml` | Flyway project settings. Your environments are added during setup |
-| `schema-model/`, `migrations/` | Empty until the setup fills them |
-| `Scripts/` | The create-databases scripts (SQL Server, PostgreSQL, MySQL) and the Flyway CLI installer |
+| `flyway.toml` | The main Flyway project's settings. Your environments are added during setup |
+| `schema-model/`, `migrations/` | The main project's. Empty until the setup fills them |
+| `flyway-projects/` | One folder per further database project, each made with `flyway init` |
+| `Scripts/` | The create-databases scripts (SQL Server, Oracle, PostgreSQL, MySQL) and the Flyway CLI installer |
 | `Rules/`, `sqlfluff.cfg`, `Filter.scpf` | Code-review rules and the comparison filter |
 | `pipelines/` | Optional pipelines, one folder per tool, each with a setup guide: GitHub Actions and Azure DevOps (based on Flyway AutoPilot), Jenkins, GitLab, and a script for any other tool |
 | `Documentation/` | The progress file and a Flyway reference library for your assistant |

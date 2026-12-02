@@ -22,24 +22,25 @@ Find the cause and get the user unstuck, or hand them a short, safe-to-share rep
    - `flyway --version` from that place (Community means a licensing problem, whatever the error says)
    - whether it worked anywhere else
 2. **Simplest cause first:**
-   - wrong folder
+   - wrong folder, or the wrong project: with projects in `flyway-projects/<Name>/`, a command run without `"-workingDirectory=flyway-projects/<Name>"` (or outside that folder) uses the main project's `flyway.toml`, and a pipeline with the wrong `PROJECT_PATH` deploys the wrong project. "Rules directory does not exist" in a subfolder project means its `rulesLocation` isn't `../../Rules`
    - old Flyway, or not signed in
    - an unquoted dotted argument in PowerShell
-   - a database or file name that's slightly off: sample names carry a year, such as `AdventureWorks2022`
-   - a login that can't create or restore databases
-   - a backup path the SQL Server can't read: `backupFilePath` and `@SourceBackupFile` are paths on the server, not on the user's PC, and the SQL Server service account must be able to read them
-   - a login that can't restore databases (Flyway restores the baseline into shadow, Check and Build)
+   - a database, schema or file name that's slightly off (on SQL Server, sample names carry a year, such as `AdventureWorks2022`; Oracle names are uppercase; PostgreSQL and MySQL sandbox names are lowercase)
+   - a backup or dump the database server can't read. SQL Server: `backupFilePath` and `@SourceBackupFile` are paths on the server, not on the user's PC, and the SQL Server service account must be able to read them. Oracle: the `FLYWAY_DUMP` folder must exist on the database server. PostgreSQL and MySQL: the dump is read from `backups/` in this folder
+   - a login without the rights it needs: on SQL Server, one that can't create or restore databases (Flyway restores the baseline into shadow, Check and Build); on Oracle, a schema user missing `IMP_FULL_DATABASE` or rights on `FLYWAY_DUMP`; on PostgreSQL and MySQL, a non-admin login running the create-databases script
+   - the platform's own failure list first: `oracle.md` or `postgresql-mysql.md` in `.claude/skills/flyway-setup/`
 3. **Route by symptom.** Open the file; don't answer from memory.
 
    | Symptom | Look in |
    |---|---|
    | `migrate`, `validate`, checksum, failed or ignored migration, baseline mismatch, drift | Library file 22 |
    | Install, sign-in, licence, Git, Desktop, proxy, SQL Server connection, runner | Library file 23 (ignore its `testConnection` line) |
-   | Backup as Baseline, baseline script, restore | Library file 07; `Scripts/CreateSandboxDatabases.sql` |
+   | Backup as Baseline, baseline script, restore | Library file 07; `Scripts/CreateSandboxDatabases.sql` (other platforms: their `CreateSandboxDatabases-*.sql`) |
    | `flyway.toml`, environments, filters, shadow | Library file 10 |
    | Desktop can't open the project: "TomlError: Unknown character 65279" | A hidden byte-order mark at the start of `flyway.toml`, usually from a file written with Windows PowerShell. Rewrite the file as UTF-8 without one (`SKILL.md`, "Writing files"), then they open the project again |
    | "A database snapshot cannot be created" (Msg 1823), or the shadow can't be built from a baseline script because of full-text objects | `SKILL.md`, "If a backup isn't possible": a baseline script instead, with full-text objects left out |
    | `flyway --version` complains about a setting in `flyway.toml` | Flyway is too old: update it, don't edit the file |
+   | `Error parsing config file` (for example `Duplicate table`) in a project made with `flyway init` | The setup added a table header `init` had already written. Merge the keys into the existing table (`SKILL.md`, "Add a database project", item 5) |
    | Pipeline failure | `pipelines/README.md` and the tool's `README.md`; library files 11, 12 and 13 |
    | Oracle or Data Pump | `.claude/skills/flyway-setup/oracle.md` and the Redgate pages it links |
    | PostgreSQL or MySQL, `pg_dump`, `psql`, `mysqldump`, `mysql` | `.claude/skills/flyway-setup/postgresql-mysql.md` (its failure list) and the Redgate pages it links |
@@ -62,7 +63,7 @@ What happened: <one or two sentences>
 Command / Desktop action: <...>
 Error (redacted): <...>
 flyway --version: <...>
-Database and kind: <SQL Server local / Azure SQL MI / Azure SQL DB / Oracle, version>
+Database and kind: <SQL Server local / Azure SQL MI / Azure SQL DB / Oracle / PostgreSQL / MySQL, version>
 Where it ran: <this machine / Desktop / pipeline>
 Worked elsewhere?: <...>
 Already tried: <...>

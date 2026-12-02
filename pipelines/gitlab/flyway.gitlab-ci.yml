@@ -1,7 +1,11 @@
 # Flyway sandbox pipeline for GitLab CI/CD (Windows shell runner). The simplest version:
 #   1. check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 #   2. deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
-# Set up: pipelines/gitlab/README.md. Test and Check are environment names in flyway.toml.
+# Set up: pipelines/gitlab/README.md. Test and Check are environment names in the project's flyway.toml.
+#
+# One project: point the GitLab project's CI/CD configuration file at this file.
+# Several projects (flyway-projects/<Name>/): point it at projects.gitlab-ci.yml instead, which runs this
+# file once per project as a child pipeline and sets PROJECT_PATH for each.
 #
 # CI/CD variables (Settings > CI/CD > Variables):
 #   FLYWAY_EMAIL, FLYWAY_TOKEN (masked)    your Redgate account email and a personal access token
@@ -9,24 +13,41 @@
 
 stages: [ check, deploy ]
 
+variables:
+  PROJECT_PATH: "."   # the folder holding the project's flyway.toml; projects.gitlab-ci.yml overrides it
+
 workflow:
   rules:
+    - if: $CI_PIPELINE_SOURCE == "parent_pipeline"         # started by projects.gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "web"                     # Build > Pipelines > Run pipeline
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes: [ migrations/**/* ]
 
+# -workingDirectory makes Flyway read the project, and write the report into its reports/ folder.
 check:
   stage: check
   script:
     - flyway auth -IAgreeToTheEula "-email=$env:FLYWAY_EMAIL" "-token=$env:FLYWAY_TOKEN"
-    - flyway check -dryrun -changes -drift -code -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-check.buildEnvironment=Check" "-environments.Check.user=$env:TARGET_DATABASE_USERNAME" "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD" "-reportFilename=reports/Test-check.html"
+    # A blank login means Windows sign-in, so it's only passed when the variables are set.
+    - |
+      $login = @()
+      if ($env:TARGET_DATABASE_USERNAME) {
+        $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD",
+                 "-environments.Check.user=$env:TARGET_DATABASE_USERNAME", "-environments.Check.password=$env:TARGET_DATABASE_PASSWORD"
+      }
+      flyway check "-workingDirectory=$env:PROJECT_PATH" -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html" @login
   artifacts:
     when: always
-    paths: [ reports/ ]
+    paths: [ "**/reports/" ]   # the project's reports/ folder
 
 deploy-test:
   stage: deploy
   environment: test
   script:
     - flyway auth -IAgreeToTheEula "-email=$env:FLYWAY_EMAIL" "-token=$env:FLYWAY_TOKEN"
-    - flyway info migrate info -environment=Test "-user=$env:TARGET_DATABASE_USERNAME" "-password=$env:TARGET_DATABASE_PASSWORD" "-migrate.saveSnapshot=true"
+    - |
+      $login = @()
+      if ($env:TARGET_DATABASE_USERNAME) {
+        $login = "-user=$env:TARGET_DATABASE_USERNAME", "-password=$env:TARGET_DATABASE_PASSWORD"
+      }
+      flyway info migrate info "-workingDirectory=$env:PROJECT_PATH" -environment=Test "-migrate.saveSnapshot=true" @login

@@ -151,7 +151,7 @@ Documentation: https://documentation.red-gate.com/flyway/reference/usage/flyway-
 
 ## 6. Prerequisites and starting the server
 
-- Engine 13.0.0 or later, licensed and signed in for Flyway Enterprise (file 04). `flyway version` reports both.
+- Engine 13.0.0 or later, licensed and signed in for Flyway Enterprise (file 04). `flyway --version` reports both.
 - `flyway.toml` names a development and a shadow environment under `[flywayDesktop]`, matching environments defined in the file. Without them the toolsets fail with `error: No such environment`. A freshly created project often has neither filled in, so check before registering.
 - Development is the engineer's own database; shadow is a throwaway database they own (file 16). Never point either at test, UAT or production.
 - `-mcp.toolsets` has no default and is required; without it the server fails to start. Values: `develop_state` (schema model and development database kept in sync, no generation), `develop_migrations` (adds checkpoints, generation, test and review) and `all` (today identical to `develop_migrations`; Redgate advises a named toolset because `all` may change). `-mcp.maxLogs` defaults to 100.
@@ -162,7 +162,7 @@ Choosing a toolset:
 - A sandbox or proof of concept, or a developer who needs the agent to generate and test migrations: use `develop_migrations` from the start. Migration diff, generation and `test_migrate` exist only there, so `develop_state` can't complete the workflow.
 - Don't use `all`. It's identical to `develop_migrations` today, and Redgate advises a named toolset because `all` may change.
 
-The minimal command is `flyway mcp -mcp.toolsets=develop_state`, or `flyway mcp -mcp.toolsets=develop_migrations` for a sandbox. You don't run it yourself: your AI tool starts it from the `command` and `args` you register. Check `flyway version` works in a terminal first.
+The minimal command is `flyway mcp -mcp.toolsets=develop_state`, or `flyway mcp -mcp.toolsets=develop_migrations` for a sandbox. You don't run it yourself: your AI tool starts it from the `command` and `args` you register. Check `flyway --version` works in a terminal first.
 
 Both snippets below appear on Redgate's Flyway MCP Server page.
 
@@ -179,7 +179,7 @@ Documentation: https://documentation.red-gate.com/flyway/reference/usage/flyway-
 
 ## 7. Registering the server: the two Redgate-documented setups
 
-Redgate's "Register with your AI tools" page documents two clients: Claude Code and VS Code with GitHub Copilot Chat. The `command` and `args` are the same; only the file and root key differ. For Claude Code the documented entry is `"type": "stdio"`, `"command": "flyway"` and `"args": ["mcp", "-mcp.toolsets=<toolset>", "-mcp.maxLogs=100"]`, with no `env` block. Redgate advises bare `flyway` from `PATH` in a committed file, not a machine-specific path. Its examples use `develop_state` on the registration page and `develop_migrations` on the configuration page. The blocks below start a team with `develop_state`; for a sandbox, or when the agent must generate and test migrations, change only the toolset argument to `-mcp.toolsets=develop_migrations` (section 6).
+Redgate's "Register with your AI tools" page documents two clients: Claude Code and VS Code with GitHub Copilot Chat. The `command` and `args` are the same; only the file and root key differ. For Claude Code the documented entry is `"type": "stdio"`, `"command": "flyway"` and `"args": ["mcp", "-mcp.toolsets=<toolset>", "-mcp.maxLogs=100"]`, with no `env` block. Redgate advises bare `flyway` from `PATH` in a committed file, not a machine-specific path. Its examples use `develop_state` on the registration page and `develop_migrations` on the configuration page. The blocks below start a team with `develop_state`; for a sandbox, or when the agent must generate and test migrations, change only the toolset argument to `-mcp.toolsets=develop_migrations` (section 6). The sandbox repo's own `.mcp.json` already does this, so don't copy a `develop_state` block over it.
 
 Claude Code, `.mcp.json` at the repository root, root key `mcpServers`:
 

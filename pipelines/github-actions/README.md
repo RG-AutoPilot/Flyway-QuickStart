@@ -18,3 +18,7 @@ GitHub's guide: [Adding self-hosted runners](https://docs.github.com/en/actions/
 - **Runner:** a self-hosted Windows runner that can reach the database server, with the Flyway CLI (or set `FLYWAY_CLI_INSTALL_CHECK` to `'true'`). If your runners use labels, change `runs-on: self-hosted` to match. With Windows sign-in, the runner's account needs access to the databases.
 - **Secrets:** as above, in the repo or your organisation.
 - **Pipeline file in a separate repo:** a workflow runs in the repo that holds it. Keep `flyway.yml` in the code's repo if you can. If it must live elsewhere, give each `actions/checkout` step `repository: <owner>/<code repo>` and a `token` secret that can read it. It then runs from **Run workflow**, not on pushes to the code.
+
+## Another project in this repo
+
+For a project in `flyway-projects/<Name>/`, copy `flyway.yml` to `.github/workflows/flyway-<Name>.yml` and change three lines: `name: Flyway <Name>`, the push `paths` to `'flyway-projects/<Name>/migrations/**'`, and `PROJECT_PATH: 'flyway-projects/<Name>'`. It appears under **Actions** as its own workflow and uses the same secrets and runner.
