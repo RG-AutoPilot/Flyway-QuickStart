@@ -107,13 +107,13 @@ Accept bundled answers and skip anything already answered.
      - **Foundational only** (Flyway deploys migrations that people write; it doesn't write them or catch drift): everything else on the list.
 
      Offer two ways on: their Redgate SE can set up a proof of concept on their platform, or they learn the workflows here first on a free SQL Server Developer Edition with a sample database, since the ideas carry over. For the second, record the platform as "SQL Server, for learning (real platform: <theirs>)" and use option 4 under "Your database".
-2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`. If no service is found, check whether something is listening on SQL Server's usual port, which usually means SQL Server in Docker or WSL: `Get-NetTCPConnection -LocalPort 1433 -State Listen -ErrorAction SilentlyContinue`. If so, offer `localhost` as the default.
+2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`. If no service is found, look for SQL Server in Docker: `docker ps --format '{{.Names}} | {{.Image}} | {{.Ports}}' 2>$null`. A row whose image contains `mssql` is SQL Server. Note the container's name (for `docker cp`) and its port on this computer, the number before `->1433`. Offer `localhost` for port 1433, or `localhost,<port>` for another (in Flyway URLs, `localhost:<port>`). Without Docker, check whether something is listening on SQL Server's usual port, which can mean WSL or another container tool: `Get-NetTCPConnection -LocalPort 1433 -State Listen -ErrorAction SilentlyContinue`. If so, offer `localhost`. If they say it's in a container you didn't find, ask for its port.
    - **Found:** "I can see SQL Server on this computer (`<COMPUTERNAME>`): `<server name>`. Shall the sandbox databases go there? 1 Yes, this computer (default) 2 Another server (tell me its name)". If it's stopped, they start it in **Services**.
    - **Not found:** "Which SQL Server should the sandbox databases go on? Pick one where you're an administrator and can create and delete databases. SQL Server Developer Edition on your own machine is ideal, and free; a dev/test server is fine too. Never production. What's its name?"
 
    Then ask: "Do you sign in to it with Windows or a SQL login? 1 Windows (default) 2 SQL login".
 
-   **Check the connection and rights now,** before anything else depends on them. Ask them to connect to that server in SSMS or Azure Data Studio and run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin, CASE WHEN @@VERSION LIKE '%Linux%' THEN 'Linux' ELSE 'Windows' END AS runs_on, FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') AS has_full_text;`. Success is their server's name and `is_admin` = 1; ask them to tell you all four. `Linux` usually means a container: a backup file must be copied into the container (`docker cp <file> <container>:<folder>`), and you use its path inside the container. `has_full_text` = 0, usual in containers, means the server can't build full-text indexes (AdventureWorks has some). Note it in the profile; it matters only for "If a backup isn't possible". If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
+   **Check the connection and rights now,** before anything else depends on them. Ask them to connect to that server in SSMS or Azure Data Studio and run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin, CASE WHEN @@VERSION LIKE '%Linux%' THEN 'Linux' ELSE 'Windows' END AS runs_on, FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') AS has_full_text;`. Success is their server's name and `is_admin` = 1; ask them to tell you all four. `Linux` usually means a container: a backup file must be copied into the container (`docker cp <file> <container>:<folder>`), and you use its path inside the container. Say in one line that the structure copy in step 4 often fails in containers, and that the setup has a ready way round it if it does. `has_full_text` = 0, usual in containers, means the server can't build full-text indexes (AdventureWorks has some). Note it in the profile; it matters only for "If a backup isn't possible". If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
 3. **Your database:** "Which existing database should the sandbox start from? It's only the source: Flyway reads its structure once and never changes it. The setup copies that structure, never the data, into a new **Dev** database: the development database, where you make changes and Flyway picks them up. How shall we bring it in?
    1. It's already on that server
    2. I have a backup file (`.bak`) of it
@@ -211,7 +211,7 @@ If either shows up, offer to have Flyway ignore it. With their OK, set `ignorePe
 
 Explain in one line: "Your baseline backup is the starting point, so Flyway only deploys changes from here on."
 1. **Prove Flyway can use the backup.** Say: "I'll ask Flyway to restore your baseline into the Shadow database. It only touches Shadow and takes a minute or two." Run `flyway info -environment=shadow`. It should show Shadow at version 001. If it fails, the usual causes are a `backupFilePath` the SQL Server can't read (it's a path on the server) or a login that can't restore databases. See the troubleshoot skill.
-2. **Mark Test and Prod.** They were restored from the same backup, so they're already at the starting point and only need marking. Ask them to run this in a terminal opened in this folder (PowerShell, Command Prompt or any other), not in SSMS. "It records that each database is at the baseline. It changes no tables."
+2. **Mark Test and Prod.** They were restored from the same backup, so they're already at the starting point and only need marking. Ask them to run this in a terminal opened in this folder (PowerShell, Command Prompt or any other) or their AI tool's own terminal if it has one, not in SSMS. "It records that each database is at the baseline. It changes no tables."
    ```powershell
    flyway baseline -environment=Test -baselineVersion=001
    flyway baseline -environment=Prod -baselineVersion=001
@@ -235,18 +235,38 @@ If something fails, follow the troubleshoot skill. Common causes: invalid object
 ## 9. Try the workflows yourself
 
 First celebrate in one line, then ask: "Your Flyway project works. What next?
-1. Try the everyday workflows yourself: deploy, check, drift and undo (default)
+1. Try the everyday workflows yourself, with me guiding: check, deploy, catch drift and undo (default)
 2. Skip them and set up a pipeline now"
 - **2:** note in the profile that they skipped the workflows, then go to step 10. They've already said yes, so ask its first question without *Not now*.
 - **1:** carry on below.
 
-Don't walk them through the commands one by one. Say: "If you want to test out the workflows, here is a sequence of commands you can test out: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html"
-- Add one line on what fits their project: the target here is `Test`, where the page uses `test`, and the `target` and `cherryPick` versions are their own, such as `002`.
-- They run the commands themselves.
-- If they deploy from Flyway Desktop, warn them in one sentence first: if Desktop offers to "baseline and continue", stop and tell you rather than accept it. Test and Prod are already baselined, so that prompt means Desktop can't see their history, and accepting it could baseline at the wrong version (library file 08, section 18). If it appears, treat it as a problem and follow the troubleshoot skill.
-- If they ask about one, explain it.
+Walk them through four short workflows on **Test**, one per message, in this order. They run each command themselves, because it changes Test (rule 4): in a terminal in this folder, or their AI tool's own terminal if it has one. Before each, say in one or two lines what it shows and what success looks like. Afterwards, read the report's `.json` where there is one, explain the result in two or three lines, and ask: "1 Next: <next workflow> (default) 2 Stop here". On Oracle, leave `-code` out of the `check` commands.
+1. **Check before you deploy.** One report on what deploying would do: the pending migration, drift on Test, code review and the exact SQL that would run. Flyway builds it on the Check database, so Test doesn't change.
+   ```powershell
+   flyway check -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html"; Invoke-Item reports/Test-check.html
+   ```
+   Test has no snapshot yet, so this first drift check only warns. That's expected.
+2. **Deploy.** It runs the pending migration on Test, then saves a snapshot of Test's structure for the drift check.
+   ```powershell
+   flyway info migrate info -environment=Test "-migrate.saveSnapshot=true"
+   ```
+   Success says "Successfully applied 1 migration", and the last table shows `002` as Success.
+3. **Catch drift.** Give them one harmless change to run on Test in their database tool, outside Flyway: a nullable column on a real table from the schema model, such as `ALTER TABLE <schema>.<table> ADD DriftDemo int NULL;` (Oracle: `ALTER TABLE <table> ADD (DriftDemo NUMBER);`). Then:
+   ```powershell
+   flyway check -drift -environment=Test "-reportFilename=reports/Test-drift.html"; Invoke-Item reports/Test-drift.html
+   ```
+   The report shows the column nobody deployed. They then drop it the same way. In real life, drift is brought into Dev as a migration, reverted, or accepted (library file 14, section 6).
+4. **Undo, then deploy again.** Undo runs the `U` script Flyway wrote alongside the migration, taking Test back to 001:
+   ```powershell
+   flyway info undo info -environment=Test "-undo.saveSnapshot=true"
+   ```
+   Success says "Successfully undid 1 migration". Then they deploy again with the command in 2. Undo suits test environments; in production, the usual fix is a new migration.
 
-**In the same message, offer Flyway Desktop,** because the page works in it. First find out whether it's installed: on Windows, run the lookup below; on macOS or Linux, ask. Then offer the right thing:
+After the fourth, offer Prod: "Want to release it to Prod the same way? Check, then deploy, with `-environment=Prod`." Note in the profile which workflows they tried. If they ask, Redgate's POC workflow page covers the same ground, plus `target` and `cherryPick`: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html
+
+If they deploy from Flyway Desktop, warn them in one sentence first: if Desktop offers to "baseline and continue", stop and tell you rather than accept it. Test and Prod are already baselined, so that prompt means Desktop can't see their history, and accepting it could baseline at the wrong version (library file 08, section 18). If it appears, treat it as a problem and follow the troubleshoot skill.
+
+**When they finish or stop, offer Flyway Desktop,** so they can see the same project in Redgate's app. First find out whether it's installed: on Windows, run the lookup below; on macOS or Linux, ask. Then offer the right thing:
 - **Installed:** "Would you like me to start Flyway Desktop, Redgate's app for Flyway, and help you open your project in it? The project is already set up for it. 1 Yes (default) 2 Not now"
 - **Not installed:** "Flyway Desktop, Redgate's app for Flyway, isn't installed yet. Shall I download it for you? Your project is already set up for it. 1 Yes, start the download (default) 2 Not now". Put the installers page in the message too, so they have the link whatever they choose: https://documentation.red-gate.com/fd/installers-172490864.html
 
@@ -269,11 +289,11 @@ No output means it isn't installed. Otherwise the app is `<InstallLocation>\flyw
 - **Once it's open:** **Schema model** compares Dev with `schema-model/` and **Generate migrations** writes migrations, the same work you did in step 8. Desktop and the command line share this project's files.
 - **Not now:** they can say *desktop* any time, and the link is in your message.
 
-Once Desktop is sorted, end with: "Work through the workflow page at your own pace, in Flyway Desktop or in PowerShell, and ask me about anything along the way. When you're ready, reply:
-1. Done, and tell me which ones you tried: deploy, check, drift, undo (default)
-2. Set up a pipeline now, and come back to the workflows later"
-- **1:** note what they tried in the profile, celebrate, then offer the pipeline (step 10).
-- **2:** note in the profile that they skipped ahead, then go to step 10. They've already said yes, so ask its first question without *Not now*.
+Once Desktop is sorted, ask: "What next?
+1. Set up a pipeline, so each new migration is checked and deployed to Test automatically (default)
+2. That's all for now"
+- **1:** go to step 10. They've already said yes, so ask its first question without *Not now*.
+- **2:** go to the wrap-up.
 
 ## 10. Pipeline (optional)
 
@@ -388,7 +408,9 @@ They skip the sandbox and go straight to a pipeline. Say in one line: "Great, we
 ## If a backup isn't possible (Azure SQL Database or Managed Instance, or the structure copy fails)
 
 Use a baseline script instead and say so in one line: "Flyway will write your starting point as a SQL script instead of using a backup." The changes:
-- **Step 4:** they create Dev, Test and Prod as copies of their database, plus empty Shadow, Check and Build. On Azure, they use their usual way, such as the portal's Copy. Elsewhere, they restore the backup three times in SSMS (**Restore Database**, once per name). For Chinook, they run its script three times instead, each time using Find and Replace (Ctrl+H) to change every `Chinook` to that name. Copies include data, so the source must hold nothing sensitive; a sample is fine.
+- **Step 4:** Dev, Test and Prod are full copies of their database, data included, plus empty Shadow, Check and Build. So the source must hold nothing sensitive; a sample is fine. If it's their own database, ask first: "On this route, Dev, Test and Prod hold a full copy of your database, data included. Does it hold anything sensitive? 1 No, carry on (default) 2 Yes". For 2, suggest a sample instead, or a dataless backup from their DBA (step 3, option 3), which this route then copies as it is.
+  - **On Azure:** they make the three copies their usual way, such as the portal's Copy, and create the three empty databases.
+  - **Elsewhere:** fill in `Scripts/CreateSandboxDatabases-NoClone.sql` with the same source and prefix as the first script, and tell them you did. Never write your own script for this. They run it in SSMS like the first one. It backs up the source to a temporary file (copy-only, so their own backups are unaffected), restores that as Dev, Test and Prod, and creates the empty three. Success ends with "Done." and the temporary backup's path, which they can delete. It fails for the same simple causes as step 4's list.
 - **Step 5:** shadow, Check and Build get `provisioner = "clean"` and no resolver block.
 - **Before step 7, if `has_full_text` was 0:** say in one line that this server can't build full-text indexes, so Flyway will leave them out. With their OK, set `ignoreFullTextIndexing = true` in `flyway.toml`. After generating the baseline, search it for `CONTAINS` and `FREETEXT`; leave any procedures that use them out with `Filter.scpf`, then generate it again.
 - **Step 7, item 1:** instead, say "I'll write the baseline script into `migrations/`. It only reads Dev." Then run:
