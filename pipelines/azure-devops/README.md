@@ -28,4 +28,4 @@ Microsoft's guide: [Self-hosted Windows agents](https://learn.microsoft.com/en-u
 
 ## Another project in this repo
 
-For a project in `flyway-projects/<Name>/`, copy `flyway-pipeline.yml` to `flyway-projects/<Name>/flyway-pipeline.yml` and change the `name`, the trigger path to `flyway-projects/<Name>/migrations`, and `PROJECT_PATH` to `flyway-projects/<Name>`. Then add a second pipeline as in step 5, choosing `/flyway-projects/<Name>/flyway-pipeline.yml`. It uses the same `Flyway` variable group and agent.
+For a project in `flyway-projects/<Name>/`, copy `flyway-pipeline.yml` to `flyway-projects/<Name>/flyway-pipeline.yml` and change the `name`, the trigger paths to `flyway-projects/<Name>/migrations` and `flyway-projects/<Name>/flyway.toml`, and `PROJECT_PATH` to `flyway-projects/<Name>`. Then add a second pipeline as in step 5, choosing `/flyway-projects/<Name>/flyway-pipeline.yml`. It uses the same `Flyway` variable group and agent.

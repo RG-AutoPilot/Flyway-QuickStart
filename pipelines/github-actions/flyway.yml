@@ -4,8 +4,9 @@
 #
 # To run, this file must be in .github/workflows/ (see pipelines/github-actions/README.md):
 #   flyway.yml for the main project, flyway-<Name>.yml for a project in flyway-projects/<Name>/.
-# One project per file: set the name, the trigger path and PROJECT_PATH below.
-# Runs when a change to the project's migrations/ reaches main, or from Actions > Flyway > Run workflow.
+# One project per file: set the name, the trigger paths and PROJECT_PATH below.
+# Runs when a change to the project's migrations/ or flyway.toml reaches main, or from Actions > Flyway > Run workflow.
+# After any other fix, start it with Run workflow: Re-run repeats the old commit, without the fix.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 #   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
 #
@@ -24,7 +25,7 @@ name: Flyway   # for a project in flyway-projects/<Name>/: Flyway <Name>
 on:
   push:
     branches: [ main ]
-    paths: [ 'migrations/**' ]   # for a project in flyway-projects/<Name>/: 'flyway-projects/<Name>/migrations/**'
+    paths: [ 'migrations/**', 'flyway.toml' ]   # for a project in flyway-projects/<Name>/: 'flyway-projects/<Name>/migrations/**', 'flyway-projects/<Name>/flyway.toml'
   workflow_dispatch:
 
 env:
@@ -45,7 +46,7 @@ jobs:
     name: Check (report on the Check database)
     runs-on: self-hosted
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Flyway CLI - install check (optional)
         if: env.FLYWAY_CLI_INSTALL_CHECK == 'true'
@@ -70,7 +71,7 @@ jobs:
 
       - name: Publish the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: flyway-report-test
           path: ${{ env.PROJECT_PATH }}/reports/
@@ -82,7 +83,7 @@ jobs:
     runs-on: self-hosted
     environment: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Flyway CLI - install check (optional)
         if: env.FLYWAY_CLI_INSTALL_CHECK == 'true'

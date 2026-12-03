@@ -4,13 +4,13 @@ Set up Flyway Enterprise on your own database, with a backup as the baseline, gu
 
 In about an hour you'll have a working Flyway project and a migration that Flyway wrote for you. Then you can try deploying, checking, catching drift and rolling back yourself, and add a pipeline if you like.
 
-Already have a Flyway Enterprise project? Skip the sandbox and go straight to a pipeline for it.
+Already have a Flyway Enterprise project? Skip the sandbox and go straight to a pipeline for it. That includes the Sample project you can create in Flyway Desktop.
 
 > **Sandbox only.** Use a server where you can create and delete databases, such as your own machine or a dev/test server, never production. The setup copies only your database's structure, no data, into new databases that are used for nothing else.
 
 ## Start
 
-1. Clone this repo and open its folder in your AI assistant (GitHub Copilot, Claude Code, Cursor, Gemini CLI, Codex and others). Open the folder itself, the one with `AGENTS.md` and `flyway.toml` at the top, not a folder above it. Otherwise the assistant can't find its instructions.
+1. Clone this repo and open its folder in your AI assistant (GitHub Copilot, Claude Code, Cursor, Gemini CLI, Codex and others). On GitHub you can instead click **Use this template** to make your own copy, then clone that. Make it private, because it will hold your server and database names. It then becomes the home for an optional pipeline. Open the folder itself, the one with `AGENTS.md` and `flyway.toml` at the top, not a folder above it. Otherwise the assistant can't find its instructions.
 2. Type **start** in the assistant's chat, not in a terminal. (In PowerShell, `start` is a different command. If you see a `FilePath:` prompt, press Ctrl+C.) For a command-line assistant, launch it first (for example `claude`, `gemini` or `codex`), then type **start** at its prompt.
 3. Answer its first question: set up a new sandbox, or go straight to a pipeline for a project you already have.
 
@@ -45,7 +45,7 @@ Each database is its own Flyway project. The first lives at the top of the repo.
 
 ### If you already have a Flyway project
 
-The assistant reads your project's `flyway.toml` (never your passwords) and asks which test environment the pipeline should deploy to. If the report has no scratch database to rebuild, it helps you add one. Then it writes the pipeline into your project, with your environment names. It won't set up deployments to production.
+The assistant reads your project's `flyway.toml` (never your passwords) and asks which test environment the pipeline should deploy to. This works for the Sample project in Flyway Desktop too: give the assistant its folder, which Desktop's home screen shows under **Recent projects**. If your project already has a pipeline, the assistant can add this simpler one alongside it or help with yours. If the report has no scratch database to rebuild, it helps you add one. Then it writes the pipeline into your project, with your environment names. It won't set up deployments to production.
 
 ## What the assistant does and doesn't do
 

@@ -12,7 +12,7 @@ For TeamCity, Octopus Deploy, Bamboo, Bitbucket Pipelines, Harness or anything e
    powershell -ExecutionPolicy Bypass -File pipelines/other/flyway-pipeline.ps1
    ```
 5. **Keep the report:** publish the `reports/` folder as an artifact, even when the step fails.
-6. **Trigger:** run it by hand first. Then run it when a change to `migrations/` reaches `main`.
+6. **Trigger:** run it by hand first. Then run it when a change to `migrations/` or `flyway.toml` reaches `main`.
 
 To pause for someone to read the report before deploying, split the script into its Check and Deploy parts with an approval in between, if your tool has one.
 
@@ -24,4 +24,4 @@ Choose GitHub Actions, Azure DevOps, Jenkins or GitLab instead. Each folder has 
 
 ## Another project in this repo
 
-For a project in `flyway-projects/<Name>/`, set up a second pipeline in your tool the same way, with `-ProjectPath flyway-projects/<Name>` added to the step, `flyway-projects/<Name>/reports/` published as the artifact, and a trigger on changes to `flyway-projects/<Name>/migrations/`.
+For a project in `flyway-projects/<Name>/`, set up a second pipeline in your tool the same way, with `-ProjectPath flyway-projects/<Name>` added to the step, `flyway-projects/<Name>/reports/` published as the artifact, and a trigger on changes to `flyway-projects/<Name>/migrations/` or `flyway-projects/<Name>/flyway.toml`.

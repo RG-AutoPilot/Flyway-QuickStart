@@ -3,8 +3,9 @@
 # Based on Flyway AutoPilot: https://github.com/red-gate/Flyway-AutoPilot-BackUp
 #
 # One project per file: the main project uses this file in place; a project in flyway-projects/<Name>/
-# uses a copy at flyway-projects/<Name>/flyway-pipeline.yml with the name, trigger path and PROJECT_PATH set.
-# Runs when a change to the project's migrations/ reaches main, or from Run pipeline.
+# uses a copy at flyway-projects/<Name>/flyway-pipeline.yml with the name, trigger paths and PROJECT_PATH set.
+# Runs when a change to the project's migrations/ or flyway.toml reaches main, or from Run pipeline.
+# After any other fix, start it with Run pipeline: rerunning a failed run repeats its old commit.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
 #   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
 #
@@ -24,7 +25,7 @@ trigger:
   branches:
     include: [ main ]
   paths:
-    include: [ migrations ]   # for a project in flyway-projects/<Name>/: flyway-projects/<Name>/migrations
+    include: [ migrations, flyway.toml ]   # for a project in flyway-projects/<Name>/: flyway-projects/<Name>/migrations, flyway-projects/<Name>/flyway.toml
 
 pr: none
 
