@@ -70,7 +70,7 @@ Short and warm. Cover:
 
 Ask: "Do you already have a Flyway Enterprise project set up?
 1. No, let's set one up (default)
-2. Yes, take me straight to setting up a pipeline for it
+2. Yes, take me straight to setting up a pipeline for it (Flyway Desktop's Sample project counts)
 3. Yes, but I'd still like to try the sandbox"
 
 - **1 or 3:** carry on. Don't mention pipelines again until the end.
@@ -107,7 +107,7 @@ Accept bundled answers and skip anything already answered.
      - **Foundational only** (Flyway deploys migrations that people write; it doesn't write them or catch drift): everything else on the list.
 
      Offer two ways on: their Redgate SE can set up a proof of concept on their platform, or they learn the workflows here first on a free SQL Server Developer Edition with a sample database, since the ideas carry over. For the second, record the platform as "SQL Server, for learning (real platform: <theirs>)" and use option 4 under "Your database".
-2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`. If no service is found, look for SQL Server in Docker: `docker ps --format '{{.Names}} | {{.Image}} | {{.Ports}}' 2>$null`. A row whose image contains `mssql` is SQL Server. Note the container's name (for `docker cp`) and its port on this computer, the number before `->1433`. Offer `localhost` for port 1433, or `localhost,<port>` for another (in Flyway URLs, `localhost:<port>`). Without Docker, check whether something is listening on SQL Server's usual port, which can mean WSL or another container tool: `Get-NetTCPConnection -LocalPort 1433 -State Listen -ErrorAction SilentlyContinue`. If so, offer `localhost`. If they say it's in a container you didn't find, ask for its port.
+2. **Sandbox server.** Flyway, and later the pipeline's runner, run on this computer, so the databases must go on a server this computer can reach. A server on this computer is simplest. Before asking, say you're checking for SQL Server on this computer, then run `$env:COMPUTERNAME` and `Get-Service -Name 'MSSQLSERVER','MSSQL$*' -ErrorAction SilentlyContinue | Select-Object Name, Status`. Its name is `localhost` for `MSSQLSERVER`, or `localhost\<instance>` for `MSSQL$<instance>`, such as `localhost\SQLEXPRESS` (a named instance; step 5 writes it differently in Flyway's URLs). If there are several, list them all and ask which. If no service is found, look for SQL Server in Docker: `docker ps --format '{{.Names}} | {{.Image}} | {{.Ports}}' 2>$null`. A row whose image contains `mssql` is SQL Server. Note the container's name (for `docker cp`) and its port on this computer, the number before `->1433`. Offer `localhost` for port 1433, or `localhost,<port>` for another (in Flyway URLs, `localhost:<port>`). Without Docker, check whether something is listening on SQL Server's usual port, which can mean WSL or another container tool: `Get-NetTCPConnection -LocalPort 1433 -State Listen -ErrorAction SilentlyContinue`. If so, offer `localhost`. If they say it's in a container you didn't find, ask for its port.
    - **Found:** "I can see SQL Server on this computer (`<COMPUTERNAME>`): `<server name>`. Shall the sandbox databases go there? 1 Yes, this computer (default) 2 Another server (tell me its name)". If it's stopped, they start it in **Services**.
    - **Not found:** "Which SQL Server should the sandbox databases go on? Pick one where you're an administrator and can create and delete databases. SQL Server Developer Edition on your own machine is ideal, and free; a dev/test server is fine too. Never production. What's its name?"
 
@@ -161,7 +161,7 @@ Success ends with "Done." in the Messages tab. Ask them to say *done*, or paste 
 
 ## 5. Connect Flyway
 
-Say: "I'll add your databases to `flyway.toml` so Flyway knows where they are." Replace the commented template at the bottom with all six environments in one go, then list what you added. SQL Server URL: `jdbc:sqlserver://<server>;databaseName=<db>;encrypt=optional;integratedSecurity=true;trustServerCertificate=true` (leave out `integratedSecurity=true` for SQL logins).
+Say: "I'll add your databases to `flyway.toml` so Flyway knows where they are." Replace the commented template at the bottom with all six environments in one go, then list what you added. SQL Server URL: `jdbc:sqlserver://<server>;databaseName=<db>;encrypt=optional;integratedSecurity=true;trustServerCertificate=true` (leave out `integratedSecurity=true` for SQL logins). Use the server from step 3, exactly. For a named instance (`<host>\<instance>`, such as `localhost\SQLEXPRESS`), write `jdbc:sqlserver://<host>;instanceName=<instance>;databaseName=<db>;…`. Never put a backslash in a `flyway.toml` URL: in a double-quoted TOML string it's an escape character, so Flyway rejects the file.
 
 | Environment | Database | Settings |
 |---|---|---|
@@ -189,7 +189,11 @@ A file name alone (the default) works: SQL Server looks for it in its default ba
 
 If they answered 1, once development is saved, copy its `user` and `password` lines in `flyway.user.toml` (git-ignored) under each other environment there. The password line is only a reference to Desktop's secret store. Tell them you did.
 
-**Check the connection:** run `flyway info -environment=development`. It should connect and list no migrations yet. If it can't reach a named instance (`<host>\<instance>`), the SQL Server Browser service is probably off: use the instance's TCP port instead (`<host>:<port>`). It's in SQL Server Configuration Manager, under the instance's **TCP/IP** protocol, **IP Addresses**, **IPAll**. Anything else: the troubleshoot skill.
+**Check the connection:** run `flyway info -environment=development`. It should connect and list no migrations yet. Don't go on to step 6 until it does. If it fails:
+- **`Cannot open database "<Prefix>_Dev" requested by the login`:** the sandbox databases don't exist on that server. Step 4's script didn't run there, or stopped before "Done.". Go back to step 4; never carry on without them.
+- **`The TCP/IP connection to the host … has failed`:** Flyway connects over TCP/IP, which new Express and Developer installs turn off. They turn it on in SQL Server Configuration Manager (**SQL Server Network Configuration**, **Protocols for <instance>**, **TCP/IP**, **Enable**), then restart the SQL Server service in **Services**.
+- **It can't reach a named instance:** the SQL Server Browser service is probably off: use the instance's TCP port instead (`<host>:<port>`). It's in SQL Server Configuration Manager, under the instance's **TCP/IP** protocol, **IP Addresses**, **IPAll**.
+- **Anything else:** the troubleshoot skill.
 
 ## 6. Capture your database (the schema model)
 
@@ -299,6 +303,13 @@ Once Desktop is sorted, ask: "What next?
 
 Offer this once step 8 works and they've finished with step 9, or straight away if they chose to skip ahead to it there. Coming from "If they already have a Flyway project", start at the first question without *Not now*. The pipeline file goes where `pipelines/README.md` says for the tool and the project (for an existing project outside this repo, in that project's folder), with `Test` and `Check` swapped for their environment names. Everything for it is in `pipelines/`: read `pipelines/README.md`, then the chosen tool's `README.md`, and follow it. The pipeline is deliberately basic. It builds a report on the **Check** database (changes, drift, code review and the SQL to run), then deploys to one downstream environment, **Test**. Prod stays manual.
 
+**Only for a project that works.** They can say *pipeline* at any time, so check first, quietly. A pipeline built around a project that isn't ready can only fail. All of these must hold:
+- `flyway.toml` has its environments, with the real server and database names (no `<…>` placeholders).
+- `flyway info -environment=development` connects (for an existing project, its development environment, whatever it's called).
+- Sandbox only: `project-profile.md` shows Test and Prod baselined, and `flyway info -environment=shadow` restores the baseline. If the baseline backup was never made, that restore fails with "Cannot open backup device".
+
+If one fails, say in one line what's missing, and that the pipeline runs against it, so it comes first. Then go back to the first unfinished step.
+
 1. **Offer:** "Would you like help with a pipeline, so each new migration gets a report and is deployed to Test automatically?
    1. Yes, on this machine. I can set the whole thing up for you, out of the box: the pipeline, the repo, and step-by-step help installing the tool (default)
    2. Yes, with the CI/CD tool my team already uses
@@ -318,14 +329,16 @@ Offer this once step 8 works and they've finished with step 9, or straight away 
 
    Record the tool, the route, and where the code and the pipeline live in the Pipeline row of `project-profile.md`.
 4. **Build it.** Do everything that doesn't need their accounts, secrets or admin rights, and tell them what you did:
-   - **The pipeline file:** each project gets its own, set to the project's folder with `PROJECT_PATH` (`.` for the main project, `flyway-projects/<Name>` for the others) and triggered only by changes to that folder's `migrations/`. `pipelines/README.md`, "Several projects in one repo", says where each tool's copy goes.
+   - **The pipeline file:** each project gets its own, set to the project's folder with `PROJECT_PATH` (`.` for the main project, `flyway-projects/<Name>` for the others) and triggered only by changes to that folder's `migrations/` or `flyway.toml`. `pipelines/README.md`, "Several projects in one repo", says where each tool's copy goes.
      - For GitHub Actions, copy `pipelines/github-actions/flyway.yml` to `.github/workflows/flyway.yml` for the main project, or `.github/workflows/flyway-<Name>.yml` for a project in `flyway-projects/<Name>/`. For the main project, the other tools' files stay where they are.
      - Tailor it from `flyway.toml` and the profile. For a SQL login in Jenkins, uncomment the login lines; the other tools pick the login secrets up once they're set. For Oracle, remove `-code` and pass `FLYWAY_CHECK_CONNECT` from a secret. For a separate pipeline repo, a runner label or another agent pool, make the change the README describes.
-   - **A repo of its own:** this folder is a clone of the sandbox repo, so it needs a home of its own, unless the code stays only on this machine. An existing project that already has a remote (`git -C <folder> remote -v`) skips this, and so does a second project in this repo once the repo has its own remote. Still ask before committing there.
-     - First ask: "May I commit your project so it can be pushed? It includes `flyway.toml` (server and database names, no passwords), the schema model, the migrations and the pipeline. 1 Yes (default) 2 I'll commit it myself".
-     - They create an empty private repo and send you its URL.
-     - You run `git remote rename origin sandbox` and `git remote add origin <url>`.
-     - They run `git push -u origin main`, which may ask them to sign in.
+   - **A repo of its own:** the project needs a home of its own, unless the code stays only on this machine. Look at `git -C <folder> remote -v`:
+     - **`origin` is the sandbox repo** (`RG-AutoPilot/Flyway-QuickStart`): this folder is a clone of it. They create an empty private repo and send you its URL; you run `git remote rename origin sandbox` and `git remote add origin <url>`.
+     - **`origin` is another repo:** it already has a home, for example their own copy made with GitHub's **Use this template**, or an existing project's repo. Keep it. If it's on GitHub and holds this sandbox, say in one line that it should be private, because it will hold their server and database names.
+     - **No remote:** they create an empty private repo and send you its URL; you run `git remote add origin <url>`.
+     - **Not a Git repo** (an existing project's folder): ask before running `git init` there.
+
+     Either way, first ask: "May I commit your project so it can be pushed? It includes `flyway.toml` (server and database names, no passwords), the schema model, the migrations and the pipeline. 1 Yes (default) 2 I'll commit it myself". Then they run `git push -u origin main` (or `git push` once it's set up), which may ask them to sign in.
    - **The Redgate token:** when you reach the secrets step, say you'll open Redgate's personal access token page in their browser, then run `Start-Process 'https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts'` (macOS: `open`, Linux: `xdg-open`). Put the link in your message too. They sign in with the Redgate account that holds their Enterprise licence, create a token and copy it straight away, because it's shown only once. Then they paste it into the `FLYWAY_TOKEN` secret themselves. Never ask to see it. `FLYWAY_EMAIL` is the email of that same Redgate account (their Redgate ID), not another work address. On GitHub, say plainly that both are **Repository secrets** (the **Secrets** tab, **New repository secret**), not **Environment secrets**: both jobs need them, and only the deploy job runs in an environment.
    - **After 1:** walk them through the README's "Set it up on this machine", one step per message. They run the installers and registration commands and enter every secret themselves. Never run an installer yourself, and never see a token. The runner or agent runs in a terminal window as them, so Windows sign-in and Flyway work as they do now.
    - **After 2:** walk them through the README's "Use your team's…" section, one step per message. If someone else runs the tool, offer to write a short note for them listing the runner, secrets and pipeline path it needs.
@@ -338,11 +351,14 @@ Offer this once step 8 works and they've finished with step 9, or straight away 
    Prod stays manual.
 
 If a run fails, follow the troubleshoot skill. The usual causes are:
-- a runner that can't reach the server, or whose account has no access to the databases
+- a runner that can't reach the server, or whose account has no access to the databases. A runner installed as a service runs as another Windows account (`NT AUTHORITY\NETWORK SERVICE` by default), so Windows sign-in fails there even though it works for them.
 - a missing secret
 - Flyway not on the runner's `PATH`
+- a baseline backup that doesn't exist on the server ("Cannot open backup device"): see the check at the top of this step.
 
 The baseline backup must be readable by the SQL Server the pipeline connects to. On the same server, that's already the case.
+
+**After a fix, say exactly how it runs again.** A push starts the pipeline only when it changes the project's `migrations/` or `flyway.toml` (Jenkins: any new commit). Never say a run will start unless the fix touches one of those. Otherwise, once they've pushed, they start a fresh run by hand: **Run workflow** (GitHub), **Run pipeline** (Azure DevOps, GitLab) or **Build Now** (Jenkins). Not **Re-run** or **Retry**: those repeat the failed run's commit, without the fix.
 
 ## 11. Wrap-up
 
@@ -392,13 +408,18 @@ If the current project hasn't generated its first migration yet, say once that f
 ## If they already have a Flyway project
 
 They skip the sandbox and go straight to a pipeline. Say in one line: "Great, we'll set up a pipeline for your project. I'll only read its settings, and change nothing until you agree."
-1. **Where it is:** "What's the full path of the folder that contains your project's `flyway.toml`? If it's only in a remote repo, clone it first." From here on, you may also work in that folder.
+1. **Where it is:** "What's the full path of the folder that contains your project's `flyway.toml`? If it's only in a remote repo, clone it first." For Flyway Desktop's **Sample project** (Flyway AutoPilot, which Desktop sets up for you), add: "Flyway Desktop's home screen shows it under **Recent projects**." From here on, you may also work in that folder.
 2. **Read it:** read its `flyway.toml`, never `flyway.user.toml`. Note:
    - the database platform
    - the environment names, and which ones have a `provisioner`
    - whether the URLs use Windows sign-in (`integratedSecurity=true`) or need a login
+   - any pipeline files it already has, such as `.github/workflows/` or an `AzureDevOps/` folder. Flyway AutoPilot projects, such as the Sample project, usually come with their own.
 
    Summarise in two or three plain lines. If the file holds a password, don't repeat it, and suggest moving it to a secret. The check report and drift need Flyway Enterprise.
+
+   **Not a working project yet?** If its `flyway.toml` has no environments (this sandbox's own folder before setup, for example), there's nothing to build a pipeline for yet. Say so in one line, and offer the sandbox setup instead (step 3). Otherwise, check it connects: run `flyway info "-workingDirectory=<folder>" -environment=<its development environment>`. If it doesn't, sort that out first with the troubleshoot skill.
+
+   **It has a pipeline for their tool already?** Ask once you know the tool (step 10, question 2): "Your project already has a `<tool>` pipeline, `<file>`. 1 Add this sandbox's simpler one alongside it: a report, then a deployment to one test environment (default) 2 Help me with mine instead". For 2, use its own comments and Redgate's guides, and this repo's tool README for the runner and secrets; don't rewrite it. On GitHub, every file in `.github/workflows/` is a workflow, so check whether theirs also starts on pushes; if it does, say both will run.
 3. **Where to deploy:** "Which environment should the pipeline deploy to?" List their environments, numbered, with a test one as the default. It must be a test environment. If they pick production, or one with real customer data, stop kindly (rule 1).
 4. **The report's scratch database:** the change report needs an environment Flyway can rebuild (one with a `provisioner`), other than development and shadow, which belong to the developers. If they have one, offer it as the default. Otherwise ask: "The report needs an empty scratch database Flyway can rebuild. 1 I'll add a Check environment: you create an empty database, and I add it to `flyway.toml`, set up like your shadow (default) 2 Leave out the change report; you still get drift, code review and the SQL to run"
    - **1:** they create the empty database on the target's server; give them the one-line `CREATE DATABASE`. When they say *done*, and once they agree to the change, add `[environments.Check]` with its URL and the same `provisioner` and resolver block as their shadow.
