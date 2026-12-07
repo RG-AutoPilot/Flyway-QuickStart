@@ -1,6 +1,6 @@
 // Flyway sandbox pipeline for Jenkins (Windows agent). The simplest version:
 //   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
-//   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
+//   2. Deploy: applies pending migrations to Test and saves a snapshot: a record of what was deployed.
 // Set up: pipelines/jenkins/README.md. Test and Check are environment names in the project's flyway.toml.
 // One project per Jenkins job: the main project uses this file in place; a project in flyway-projects/<Name>/
 // uses a copy at flyway-projects/<Name>/Jenkinsfile with PROJECT_PATH set.

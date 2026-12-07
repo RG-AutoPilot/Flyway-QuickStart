@@ -1,6 +1,6 @@
 # Flyway sandbox pipeline for GitLab CI/CD (Windows shell runner). The simplest version:
 #   1. check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
-#   2. deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
+#   2. deploy: applies pending migrations to Test and saves a snapshot: a record of what was deployed.
 # Set up: pipelines/gitlab/README.md. Test and Check are environment names in the project's flyway.toml.
 #
 # One project: point the GitLab project's CI/CD configuration file at this file.

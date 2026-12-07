@@ -7,7 +7,7 @@
 # Runs when a change to the project's migrations/ or flyway.toml reaches main, or from Run pipeline.
 # After any other fix, start it with Run pipeline: rerunning a failed run repeats its old commit.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
-#   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
+#   2. Deploy: applies pending migrations to Test and saves a snapshot: a record of what was deployed.
 #
 # Variable group "Flyway" (Pipelines > Library > + Variable group):
 #   FLYWAY_EMAIL, FLYWAY_TOKEN    your Redgate account email and a personal access token (lock it: secret)

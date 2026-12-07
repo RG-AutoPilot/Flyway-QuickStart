@@ -10,7 +10,7 @@ Already have a Flyway Enterprise project? Skip the sandbox and go straight to a 
 
 ## Start
 
-1. Clone this repo and open its folder in your AI assistant (GitHub Copilot, Claude Code, Cursor, Gemini CLI, Codex and others). On GitHub you can instead click **Use this template** to make your own copy, then clone that. Make it private, because it will hold your server and database names. It then becomes the home for an optional pipeline. Open the folder itself, the one with `AGENTS.md` and `flyway.toml` at the top, not a folder above it. Otherwise the assistant can't find its instructions.
+1. Clone this repo (or download it as a ZIP and extract it) and open its folder in your AI assistant (GitHub Copilot, Claude Code, Cursor, Gemini CLI, Codex and others). On GitHub you can instead click **Use this template** to make your own copy, then clone that. Make it private, because it will hold your server and database names. It then becomes the home for an optional pipeline. Open the folder itself, the one with `AGENTS.md` and `flyway.toml` at the top, not a folder above it. Otherwise the assistant can't find its instructions.
 2. Type **start** in the assistant's chat, not in a terminal. (In PowerShell, `start` is a different command. If you see a `FilePath:` prompt, press Ctrl+C.) For a command-line assistant, launch it first (for example `claude`, `gemini` or `codex`), then type **start** at its prompt.
 3. Answer its first question: set up a new sandbox, or go straight to a pipeline for a project you already have.
 
@@ -32,7 +32,7 @@ Handy replies at any point: **done**, **where am I**, **desktop** (download Flyw
 
 1. **You answer a few questions:** which server, how to bring in your database (by name or from a backup file), and whether it's large or complex.
 2. **You bring in your database.** On SQL Server it's one script; on Oracle, PostgreSQL and MySQL, a dump command or two as well. It makes a dataless backup of your database (structure only, no data) as the baseline, and restores it as Dev, Test and Prod. It also creates scratch databases for Flyway. On SQL Server, this follows Redgate's [Backup as Baseline guide](https://documentation.red-gate.com/flyway/learn-more-about-flyway/how-to-articles/use-a-sql-server-backup-to-baseline-a-database).
-3. **The assistant connects Flyway**, captures your schema and proves Flyway can restore your baseline. This is Backup as Baseline on SQL Server, or a Data Pump dump on Oracle (preview). On PostgreSQL, MySQL and Azure SQL, Flyway writes the baseline as a script instead. You mark Test and Prod as starting from the baseline.
+3. **The assistant connects Flyway**, captures your schema and proves Flyway can restore your baseline. This is Backup as Baseline on SQL Server, or a Data Pump dump on Oracle. Both restore through Flyway's backup provisioner, which Redgate labels preview. On PostgreSQL, MySQL and Azure SQL, Flyway writes the baseline as a script instead. You mark Test and Prod as starting from the baseline.
 4. **You change Dev, and Flyway generates** the migration and its undo script. The assistant checks they rebuild Dev exactly.
 5. **You try the workflows,** one at a time with the assistant guiding: a check report before deploying, a deployment to Test, catching drift and undoing a change. You run each command; the assistant explains what happened. Afterwards, it starts Flyway Desktop, downloading it for you first if needed, and shows you how to open your project in it. Or skip ahead to a pipeline and come back to the workflows later.
 6. **Optional: a pipeline.** A basic one builds a report on a scratch Check database (changes, drift, code review and the SQL to run), then deploys each new migration to Test. Prod stays manual. You choose:
@@ -69,7 +69,7 @@ Progress is saved in `Documentation/project-profile.md` (and `flyway-projects/<N
 | `Rules/`, `sqlfluff.cfg`, `Filter.scpf` | Code-review rules and the comparison filter |
 | `pipelines/` | Optional pipelines, one folder per tool, each with a setup guide: GitHub Actions and Azure DevOps (based on Flyway AutoPilot), Jenkins, GitLab, and a script for any other tool |
 | `Documentation/` | The progress file and a Flyway reference library for your assistant |
-| `reports/`, `backups/` | Created as you go (Flyway reports, schema-only dumps). Git ignores them |
+| `reports/`, `backups/`, `drift-resolution/` | Created as you go (Flyway reports, schema-only dumps, scripts a drift check writes). Git ignores them |
 
 ## After the sandbox
 

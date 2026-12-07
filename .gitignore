@@ -1,6 +1,7 @@
 *.user.toml
 support-report*.md
 reports/
+drift-resolution/
 *.bak
 *.dmp
 backups/*

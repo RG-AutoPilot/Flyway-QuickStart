@@ -8,10 +8,11 @@ Azure DevOps hosts the project (free for small teams); the agent (the program th
 
 1. **An organisation and project:** sign in at https://dev.azure.com, create an organisation if you don't have one, then a **private** project.
 2. **The code:** either Azure Repos (**Repos > Files** shows how to push an existing repo) or a GitHub repo. Your assistant commits this project, points it at the repo, and gives you the push command.
-3. **An agent:** **Project settings > Agent pools > Default > New agent > Windows**. Download it and extract it to a folder outside this project, for example `C:\agents`. In PowerShell there, run `.\config.cmd`. It asks for:
+3. **An agent:** **Project settings > Agent pools > Default > New agent > Windows**. **Project settings** is at the bottom of the left-hand menu; if you can't see it, widen the browser window. Download the agent and extract it to a folder outside this project, for example `C:\agents`. Windows' **Extract All** may add a folder level, so open PowerShell in the folder that holds `config.cmd` and run `.\config.cmd`. It asks for:
    - **Server URL:** `https://dev.azure.com/<your organisation>`.
    - **Authentication:** a personal access token with the **Agent Pools (Read & manage)** scope. Create it under **User settings > Personal access tokens**.
    - **Pool:** `Default`.
+   - **Agent name:** it offers this computer's name. If the pool already has an agent by that name, for example from an earlier Flyway AutoPilot setup, type a new name such as `QuickStart-<computer>`. Replacing the old one also works, but only if that old agent is never started again: two agents with one name conflict.
    - **Run as a service:** answer **N**.
 
    Then start it with `.\run.cmd` and leave that window open.
