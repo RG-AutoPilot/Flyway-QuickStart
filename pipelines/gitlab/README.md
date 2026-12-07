@@ -18,6 +18,8 @@ GitLab.com hosts the project; the runner (the program that runs the jobs) runs o
    If jobs fail with "pwsh is not recognized", PowerShell 7 isn't installed. Either install it, or change `shell = "pwsh"` to `shell = "powershell"` in `config.toml` there and restart the runner.
 5. **Run it:** **Build > Pipelines > Run pipeline**. The report is under the check job's **Job artifacts**.
 
+**When it runs:** a push to the default branch starts it only when it changes `migrations/` or `flyway.toml`. After any other fix, start a fresh run with **Run pipeline**. **Retry** repeats the commit the failed run used, without your fix.
+
 ## Use your team's GitLab
 
 - **Runner:** a Windows shell runner that can reach the database server, with the Flyway CLI on its `PATH`. If it only takes tagged jobs, add `tags: [ <its tag> ]` to both jobs. With Windows sign-in, the runner's account needs access to the databases.

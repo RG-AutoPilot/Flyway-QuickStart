@@ -3,7 +3,7 @@
 Optional. Your AI assistant offers to set one up with you once the sandbox works. Every pipeline here does the same two things, for one downstream environment, **Test**:
 
 1. **Check:** a report built on the scratch **Check** database. It shows what will change, any drift on Test, code-review findings and the exact SQL that would run.
-2. **Deploy:** applies the pending migrations to Test, and saves a snapshot so the next run can spot drift.
+2. **Deploy:** applies the pending migrations to Test, and saves a snapshot: a record of what was deployed.
 
 Prod stays a manual step in the sandbox.
 
@@ -22,6 +22,8 @@ Each folder's `README.md` covers two routes: setting the tool up on this machine
 - **A runner or agent:** a Windows machine with the Flyway CLI that can reach your database server. Cloud-hosted runners can't usually reach a server on your network. Running it as yourself, in a terminal window, means Windows sign-in works as it does for you. Installed as a service, it runs as another Windows account, which can't sign in to your databases until it's given access.
 - **Secrets:** `FLYWAY_EMAIL` and `FLYWAY_TOKEN`, the email you sign in to Redgate with (your Redgate ID) and a personal access token from that same account, created on [Redgate's token page](https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts) with the account that holds your Enterprise licence ([guide](https://documentation.red-gate.com/flyway/flyway-cli-and-api/tutorials/tutorial-personal-access-tokens)). For a SQL or database login, also `TARGET_DATABASE_USERNAME` and `TARGET_DATABASE_PASSWORD`. These are used for Test and Check. Never put them in a file.
 - **The connections** come from the project's `flyway.toml`, so there's nothing else to fill in. If your project's environments have other names, swap `Test` and `Check` in the pipeline file for yours.
+
+**Code review reports; it doesn't block.** Errors from the code-review rules show in the report, but the deployment to Test still runs, because `check.code.failOnError` defaults to `false`. To make them stop it, add `"-check.code.failOnError=true"` to the `flyway check` command in the pipeline file. A failed check skips the deployment in every pipeline here.
 
 ## Several projects in one repo
 

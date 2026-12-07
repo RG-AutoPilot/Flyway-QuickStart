@@ -57,7 +57,7 @@ Never call a step done because a file exists. At the end of each phase, update `
 
 **Writing files:** use your file-editing tool, not a shell command. If you must write a file from Windows PowerShell, write UTF-8 without a byte-order mark: `[IO.File]::WriteAllText('<full path>', $text, (New-Object Text.UTF8Encoding $false))`. `Set-Content` and `Out-File -Encoding utf8` add a hidden mark at the start of the file. Flyway Desktop then can't read `flyway.toml` ("Unknown character 65279"), even though the CLI can.
 
-**When they run something,** tell them first what success looks like, so a plain *done* is enough. Then check for yourself where you can: read what it wrote (every report has a `.json` file of the same name next to its `.html`), or run your own read-only command against development or shadow. Ask them to paste output only if it shows an error or doesn't match what you said they'd see.
+**When they run something,** tell them first what success looks like, so a plain *done* is enough. Then check for yourself where you can: read what it wrote (every report has a `.json` file of the same name next to its `.html`), or run your own read-only command against development or shadow. Ask them to paste output only if it shows an error or doesn't match what you said they'd see. Judge a command by its success line and what it wrote, not by stray log lines. If a line puzzles them, such as "Flushing events timed out" after a command that otherwise worked, and neither the library nor Redgate's docs explain it, say plainly that you don't know what it means and that the result is what counts. Never invent an explanation.
 
 **Reports open themselves.** End any command you give them that writes a report with `; Invoke-Item <report>`, so it opens in their default browser as soon as Flyway finishes. On macOS use `; open <report>`, and on Linux `; xdg-open <report>`. Afterwards, read its `.json` and walk them through what it found.
 
@@ -79,8 +79,8 @@ Ask: "Do you already have a Flyway Enterprise project set up?
 ## 2. Check Flyway (quietly)
 
 Say you're checking Flyway is installed, then run `flyway --version`.
-- **Not found:** ask them to run this in PowerShell in this folder. It installs the Flyway CLI to `C:\FlywayCLI` for their user. Then restart the terminal and the AI tool:
-  `$env:FLYWAY_PATH_LOCATION='User'; .\Scripts\Flyway_DownloadAndInstallCLI.ps1`
+- **Not found:** ask them to run this in PowerShell in this folder. It installs the Flyway CLI to `C:\FlywayCLI` for their user. `-ExecutionPolicy Bypass` lets this one script run on a PC that blocks PowerShell scripts, which is Windows' default. Then restart the terminal and the AI tool:
+  `$env:FLYWAY_PATH_LOCATION='User'; powershell -ExecutionPolicy Bypass -File .\Scripts\Flyway_DownloadAndInstallCLI.ps1`
 - **Says Community, or asks to sign in:** they run `flyway auth -IAgreeToTheEula`. It opens a browser to sign in with the Redgate account that holds their Enterprise licence. Backup as Baseline needs Enterprise (library file 04).
 - **Complains about a setting in `flyway.toml`:** their Flyway is too old. They update it. Don't edit the file.
 
@@ -113,7 +113,7 @@ Accept bundled answers and skip anything already answered.
 
    Then ask: "Do you sign in to it with Windows or a SQL login? 1 Windows (default) 2 SQL login".
 
-   **Check the connection and rights now,** before anything else depends on them. Ask them to connect to that server in SSMS or Azure Data Studio and run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin, CASE WHEN @@VERSION LIKE '%Linux%' THEN 'Linux' ELSE 'Windows' END AS runs_on, FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') AS has_full_text;`. Success is their server's name and `is_admin` = 1; ask them to tell you all four. `Linux` usually means a container: a backup file must be copied into the container (`docker cp <file> <container>:<folder>`), and you use its path inside the container. Say in one line that the structure copy in step 4 often fails in containers, and that the setup has a ready way round it if it does. `has_full_text` = 0, usual in containers, means the server can't build full-text indexes (AdventureWorks has some). Note it in the profile; it matters only for "If a backup isn't possible". If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
+   **Check the connection and rights now,** before anything else depends on them. Ask them to open a new connection to that server in SSMS or Azure Data Studio, signing in the way they just chose (in SSMS: **Connect**, **Database Engine**). An open connection keeps the login it started with, even after signing out and in again. Then they run `SELECT @@SERVERNAME AS server_name, IS_SRVROLEMEMBER('sysadmin') AS is_admin, CASE WHEN @@VERSION LIKE '%Linux%' THEN 'Linux' ELSE 'Windows' END AS runs_on, FULLTEXTSERVICEPROPERTY('IsFullTextInstalled') AS has_full_text;`. Success is their server's name and `is_admin` = 1; ask them to tell you all four. `Linux` usually means a container: a backup file must be copied into the container (`docker cp <file> <container>:<folder>`), and you use its path inside the container. Say in one line that the structure copy in step 4 often fails in containers, and that the setup has a ready way round it if it does. `has_full_text` = 0, usual in containers, means the server can't build full-text indexes from a script (AdventureWorks has some). Note it in the profile. Backup as Baseline copies a database as it is rather than rebuilding it from scripts, so a database that's already on the server is worth trying either way. Full-text matters if the setup has to switch to "If a backup isn't possible", which is common in containers. That's why, for a new sample on such a server, Chinook is the safer choice (option 4 below). If they can't connect, follow the troubleshoot skill. If `is_admin` is 0, they need a server where they're an administrator, or a DBA. Note the kind of server. Azure SQL Database and Managed Instance can't back up to disk, so use "If a backup isn't possible" at the end. Amazon RDS and Google Cloud SQL don't give the sysadmin rights the script needs, so suggest Developer Edition on their own machine, with a backup of their database (option 3 below).
 3. **Your database:** "Which existing database should the sandbox start from? It's only the source: Flyway reads its structure once and never changes it. The setup copies that structure, never the data, into a new **Dev** database: the development database, where you make changes and Flyway picks them up. How shall we bring it in?
    1. It's already on that server
    2. I have a backup file (`.bak`) of it
@@ -125,7 +125,7 @@ Accept bundled answers and skip anything already answered.
    - **4:** on Oracle, PostgreSQL or MySQL, use the sample in their notes file. On SQL Server, ask: "Which sample? 1 Chinook, a small music store with 11 tables, quickest to set up (default) 2 AdventureWorks, Microsoft's bigger sample with views and procedures"
      - **Chinook:** say you'll download its script into `backups/` (git-ignored), then run:
        `New-Item -ItemType Directory -Force backups | Out-Null; Invoke-WebRequest https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_SqlServer.sql -OutFile backups\Chinook_SqlServer.sql -UseBasicParsing`
-       Warn them it replaces any database called `Chinook` on that server. Then they open it in SSMS (**File > Open > File**; give them its full path), connect to the sandbox server and run it. It runs from their PC, so a server in a container needs no copying. When they say *done*, continue as in 1, with `Chinook` as the source.
+       Warn them it replaces any database called `Chinook` on that server. Then they open it in SSMS (**File > Open > File**; give them its full path), connect to the sandbox server and run it. It runs from their PC, so a server in a container needs no copying. Success: the Messages tab shows no red errors. When they say *done*, ask them to refresh **Databases** in Object Explorer (right-click, **Refresh**) and check that `Chinook` is listed. If it isn't, the script didn't run against that server: they run it again there. Then continue as in 1, with `Chinook` as the source.
      - **AdventureWorks:** it has full-text indexes, so if `has_full_text` was 0, suggest Chinook instead. Say you'll start the download in their browser, then run:
        `Start-Process https://github.com/Microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2016.bak`
        `AdventureWorks2016.bak` restores on every SQL Server the script supports (2016 SP2 and later). Microsoft's other versions are on https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure; their file names all carry a year. Then continue as in 2, with `AdventureWorks2016.bak` as the file name.
@@ -145,7 +145,7 @@ Fill in the values at the top of `Scripts/CreateSandboxDatabases.sql`:
 - `@BaselineBackupFile` (default `<Prefix>_FlywayBaseline.bak`, which lands in the server's default backup folder)
 
 Tell them you did. Then ask them to open it in SSMS or Azure Data Studio, connect to the sandbox server and run it. Explain in a few lines:
-- It makes a **dataless backup** of their database: a structure-only copy made with `DBCC CLONEDATABASE`, backed up to a file. That's the baseline Flyway restores whenever it needs a clean starting point. Point them to Redgate's guide to using a backup as a baseline, which this step follows: https://documentation.red-gate.com/flyway/learn-more-about-flyway/how-to-articles/use-a-sql-server-backup-to-baseline-a-database
+- It makes a **dataless backup** of their database: a structure-only copy made with `DBCC CLONEDATABASE`, backed up to a file. That's the baseline Flyway restores whenever it needs a clean starting point, through its `backup` provisioner, which Redgate labels preview. Point them to Redgate's guide to using a backup as a baseline, which this step follows: https://documentation.red-gate.com/flyway/learn-more-about-flyway/how-to-articles/use-a-sql-server-backup-to-baseline-a-database
 - It restores the baseline as Dev, Test and Prod, and creates empty Shadow, Check and Build.
 - Starting from a `.bak` with data, it restores that temporarily, copies the structure, then drops it.
 - It never changes their database or backup file, and never overwrites an existing database.
@@ -249,8 +249,8 @@ Walk them through four short workflows on **Test**, one per message, in this ord
    ```powershell
    flyway check -dryrun -changes -drift -code -environment=Test "-check.buildEnvironment=Check" "-reportFilename=reports/Test-check.html"; Invoke-Item reports/Test-check.html
    ```
-   Test has no snapshot yet, so this first drift check only warns. That's expected.
-2. **Deploy.** It runs the pending migration on Test, then saves a snapshot of Test's structure for the drift check.
+   For drift, Flyway rebuilds Check at Test's version and compares Test with it, because `flyway.toml` names Check as the build environment. So even this first check is a full drift check, and Test should show none.
+2. **Deploy.** It runs the pending migration on Test, then saves a snapshot of Test's structure: a record of exactly what was deployed. Drift checks can compare with it, but this project's compare with Check instead, as in 1.
    ```powershell
    flyway info migrate info -environment=Test "-migrate.saveSnapshot=true"
    ```
@@ -259,14 +259,19 @@ Walk them through four short workflows on **Test**, one per message, in this ord
    ```powershell
    flyway check -drift -environment=Test "-reportFilename=reports/Test-drift.html"; Invoke-Item reports/Test-drift.html
    ```
-   The report shows the column nobody deployed. They then drop it the same way. In real life, drift is brought into Dev as a migration, reverted, or accepted (library file 14, section 6).
+   The report shows the column nobody deployed. Flyway also writes a `drift-resolution/` folder: `revertDrift.sql`, which would undo the drift, an "incorporate" script, which would keep it as a migration, and on SQL Server and Oracle a filter file. Say it's for reading only. It's git-ignored and emptied on every drift check. Its `V…` script never goes into `migrations/` as it is, even when its number matches the next migration's. They then drop the column the same way they added it. In real life, drift is brought into Dev as a migration, reverted, or accepted (library file 14, section 6).
 4. **Undo, then deploy again.** Undo runs the `U` script Flyway wrote alongside the migration, taking Test back to 001:
    ```powershell
    flyway info undo info -environment=Test "-undo.saveSnapshot=true"
    ```
    Success says "Successfully undid 1 migration". Then they deploy again with the command in 2. Undo suits test environments; in production, the usual fix is a new migration.
 
-After the fourth, offer Prod: "Want to release it to Prod the same way? Check, then deploy, with `-environment=Prod`." Note in the profile which workflows they tried. If they ask, Redgate's POC workflow page covers the same ground, plus `target` and `cherryPick`: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html
+After the fourth, offer Prod: "Want to release it to Prod the same way? First the report, then the deployment." Give them the commands in full, one at a time, so Prod's report doesn't overwrite Test's:
+```powershell
+flyway check -dryrun -changes -drift -code -environment=Prod "-check.buildEnvironment=Check" "-reportFilename=reports/Prod-check.html"; Invoke-Item reports/Prod-check.html
+flyway info migrate info -environment=Prod "-migrate.saveSnapshot=true"
+```
+Note in the profile which workflows they tried. If they ask, Redgate's POC workflow page covers the same ground, plus `target` and `cherryPick`: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html
 
 If they deploy from Flyway Desktop, warn them in one sentence first: if Desktop offers to "baseline and continue", stop and tell you rather than accept it. Test and Prod are already baselined, so that prompt means Desktop can't see their history, and accepting it could baseline at the wrong version (library file 08, section 18). If it appears, treat it as a problem and follow the troubleshoot skill.
 
@@ -301,7 +306,7 @@ Once Desktop is sorted, ask: "What next?
 
 ## 10. Pipeline (optional)
 
-Offer this once step 8 works and they've finished with step 9, or straight away if they chose to skip ahead to it there. Coming from "If they already have a Flyway project", start at the first question without *Not now*. The pipeline file goes where `pipelines/README.md` says for the tool and the project (for an existing project outside this repo, in that project's folder), with `Test` and `Check` swapped for their environment names. Everything for it is in `pipelines/`: read `pipelines/README.md`, then the chosen tool's `README.md`, and follow it. The pipeline is deliberately basic. It builds a report on the **Check** database (changes, drift, code review and the SQL to run), then deploys to one downstream environment, **Test**. Prod stays manual.
+Offer this once step 8 works and they've finished with step 9, or straight away if they chose to skip ahead to it there. Coming from "If they already have a Flyway project", start at the first question without *Not now*. The pipeline file goes where `pipelines/README.md` says for the tool and the project (for an existing project outside this repo, in that project's folder), with `Test` and `Check` swapped for their environment names. Everything for it is in `pipelines/`: read `pipelines/README.md`, then the chosen tool's `README.md`, and follow it. The pipeline is deliberately basic. It builds a report on the **Check** database (changes, drift, code review and the SQL to run), then deploys to one downstream environment, **Test**. Prod stays manual. Code-review findings are reported but don't stop the deployment; `pipelines/README.md` says how to make them stop it, if they ask.
 
 **Only for a project that works.** They can say *pipeline* at any time, so check first, quietly. A pipeline built around a project that isn't ready can only fail. All of these must hold:
 - `flyway.toml` has its environments, with the real server and database names (no `<…>` placeholders).
@@ -336,11 +341,11 @@ If one fails, say in one line what's missing, and that the pipeline runs against
      - **`origin` is the sandbox repo** (`RG-AutoPilot/Flyway-QuickStart`): this folder is a clone of it. They create an empty private repo and send you its URL; you run `git remote rename origin sandbox` and `git remote add origin <url>`.
      - **`origin` is another repo:** it already has a home, for example their own copy made with GitHub's **Use this template**, or an existing project's repo. Keep it. If it's on GitHub and holds this sandbox, say in one line that it should be private, because it will hold their server and database names.
      - **No remote:** they create an empty private repo and send you its URL; you run `git remote add origin <url>`.
-     - **Not a Git repo** (an existing project's folder): ask before running `git init` there.
+     - **Not a Git repo** (this sandbox downloaded as a ZIP, or an existing project's folder): ask before running `git init -b main` there. `-b main` names the branch the pipelines run on. Then they create an empty private repo and send you its URL; you run `git remote add origin <url>`.
 
      Either way, first ask: "May I commit your project so it can be pushed? It includes `flyway.toml` (server and database names, no passwords), the schema model, the migrations and the pipeline. 1 Yes (default) 2 I'll commit it myself". Then they run `git push -u origin main` (or `git push` once it's set up), which may ask them to sign in.
    - **The Redgate token:** when you reach the secrets step, say you'll open Redgate's personal access token page in their browser, then run `Start-Process 'https://identityprovider.red-gate.com/personaltokens?returnUrl=https%3A%2F%2Fportal.red-gate.com%2Fproducts'` (macOS: `open`, Linux: `xdg-open`). Put the link in your message too. They sign in with the Redgate account that holds their Enterprise licence, create a token and copy it straight away, because it's shown only once. Then they paste it into the `FLYWAY_TOKEN` secret themselves. Never ask to see it. `FLYWAY_EMAIL` is the email of that same Redgate account (their Redgate ID), not another work address. On GitHub, say plainly that both are **Repository secrets** (the **Secrets** tab, **New repository secret**), not **Environment secrets**: both jobs need them, and only the deploy job runs in an environment.
-   - **After 1:** walk them through the README's "Set it up on this machine", one step per message. They run the installers and registration commands and enter every secret themselves. Never run an installer yourself, and never see a token. The runner or agent runs in a terminal window as them, so Windows sign-in and Flyway work as they do now.
+   - **After 1:** walk them through the README's "Set it up on this machine", one step per message. They run the installers and registration commands and enter every secret themselves. Never run an installer yourself, and never see a token. The runner or agent runs in a terminal window as them, so Windows sign-in and Flyway work as they do now. Tell them it only picks up runs while that window stays open.
    - **After 2:** walk them through the README's "Use your team's…" section, one step per message. If someone else runs the tool, offer to write a short note for them listing the runner, secrets and pipeline path it needs.
 5. **First run:** they start it by hand. Nothing is pending, so it only proves the runner, licence, connections and report; they open the report from the run's artifacts. Then the real thing:
    - In the sandbox, they make another small change in Dev, and you capture it and generate the next migration as in step 8. In an existing project, they generate one the way they usually do.
@@ -354,6 +359,7 @@ If a run fails, follow the troubleshoot skill. The usual causes are:
 - a runner that can't reach the server, or whose account has no access to the databases. A runner installed as a service runs as another Windows account (`NT AUTHORITY\NETWORK SERVICE` by default), so Windows sign-in fails there even though it works for them.
 - a missing secret
 - Flyway not on the runner's `PATH`
+- on GitHub Actions, Windows blocking PowerShell scripts ("running scripts is disabled on this system"): see the troubleshoot skill
 - a baseline backup that doesn't exist on the server ("Cannot open backup device"): see the check at the top of this step.
 
 The baseline backup must be readable by the SQL Server the pipeline connects to. On the same server, that's already the case.
@@ -362,7 +368,7 @@ The baseline backup must be readable by the SQL Server the pipeline connects to.
 
 ## 11. Wrap-up
 
-Congratulate them. Summarise what they have in a few lines: a Flyway project on their own database, a baseline backup, the migrations, what they tested and the pipeline. Update `project-profile.md`. Remind them kindly that this was a sandbox. For real use, they build the project with their DBAs and their Redgate SE, taking the baseline from their real production structure. Offer follow-ups: another change, a filter, reference data tables, a QA stage, the pipeline if they skipped it, or another database as its own project in this repo (`new project`).
+Congratulate them. Summarise what they have in a few lines: a Flyway project on their own database, a baseline backup, the migrations, what they tested and the pipeline. If they set up a runner or agent on this machine, remind them it runs only while its window is open, and they start it again with the same command. Update `project-profile.md`. Remind them kindly that this was a sandbox. For real use, they build the project with their DBAs and their Redgate SE, taking the baseline from their real production structure. Offer follow-ups: another change, a filter, reference data tables, a QA stage, the pipeline if they skipped it, or another database as its own project in this repo (`new project`).
 
 ## Add a database project
 

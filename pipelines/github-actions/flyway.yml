@@ -8,7 +8,7 @@
 # Runs when a change to the project's migrations/ or flyway.toml reaches main, or from Actions > Flyway > Run workflow.
 # After any other fix, start it with Run workflow: Re-run repeats the old commit, without the fix.
 #   1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
-#   2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
+#   2. Deploy: applies pending migrations to Test and saves a snapshot: a record of what was deployed.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
 #   FLYWAY_EMAIL, FLYWAY_TOKEN    your Redgate account email and a personal access token:
@@ -17,7 +17,8 @@
 #   TARGET_DATABASE_USERNAME, TARGET_DATABASE_PASSWORD    only for a SQL or database login
 #     (left unset, Windows sign-in is used)
 # Optional: add required reviewers to the "test" environment (Settings > Environments) so the
-# deployment waits for someone to read the report.
+# deployment waits for someone to read the report. In a private repo, GitHub Free, Pro and Team
+# don't offer them.
 # ===========================
 
 name: Flyway   # for a project in flyway-projects/<Name>/: Flyway <Name>
