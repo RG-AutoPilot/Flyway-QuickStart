@@ -79,8 +79,8 @@ Ask: "Do you already have a Flyway Enterprise project set up?
 ## 2. Check Flyway (quietly)
 
 Say you're checking Flyway is installed, then run `flyway --version`.
-- **Not found:** ask them to run this in PowerShell in this folder. It installs the Flyway CLI to `C:\FlywayCLI` for their user. Then restart the terminal and the AI tool:
-  `$env:FLYWAY_PATH_LOCATION='User'; .\Scripts\Flyway_DownloadAndInstallCLI.ps1`
+- **Not found:** ask them to run this in PowerShell in this folder. It installs the Flyway CLI to `C:\FlywayCLI` for their user. `-ExecutionPolicy Bypass` lets this one script run on a PC that blocks PowerShell scripts, which is Windows' default. Then restart the terminal and the AI tool:
+  `$env:FLYWAY_PATH_LOCATION='User'; powershell -ExecutionPolicy Bypass -File .\Scripts\Flyway_DownloadAndInstallCLI.ps1`
 - **Says Community, or asks to sign in:** they run `flyway auth -IAgreeToTheEula`. It opens a browser to sign in with the Redgate account that holds their Enterprise licence. Backup as Baseline needs Enterprise (library file 04).
 - **Complains about a setting in `flyway.toml`:** their Flyway is too old. They update it. Don't edit the file.
 
@@ -266,7 +266,12 @@ Walk them through four short workflows on **Test**, one per message, in this ord
    ```
    Success says "Successfully undid 1 migration". Then they deploy again with the command in 2. Undo suits test environments; in production, the usual fix is a new migration.
 
-After the fourth, offer Prod: "Want to release it to Prod the same way? Check, then deploy, with `-environment=Prod`." Note in the profile which workflows they tried. If they ask, Redgate's POC workflow page covers the same ground, plus `target` and `cherryPick`: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html
+After the fourth, offer Prod: "Want to release it to Prod the same way? First the report, then the deployment." Give them the commands in full, one at a time, so Prod's report doesn't overwrite Test's:
+```powershell
+flyway check -dryrun -changes -drift -code -environment=Prod "-check.buildEnvironment=Check" "-reportFilename=reports/Prod-check.html"; Invoke-Item reports/Prod-check.html
+flyway info migrate info -environment=Prod "-migrate.saveSnapshot=true"
+```
+Note in the profile which workflows they tried. If they ask, Redgate's POC workflow page covers the same ground, plus `target` and `cherryPick`: https://documentation.red-gate.com/fd/flyway-poc-worfkflow-325421946.html
 
 If they deploy from Flyway Desktop, warn them in one sentence first: if Desktop offers to "baseline and continue", stop and tell you rather than accept it. Test and Prod are already baselined, so that prompt means Desktop can't see their history, and accepting it could baseline at the wrong version (library file 08, section 18). If it appears, treat it as a problem and follow the troubleshoot skill.
 
@@ -354,6 +359,7 @@ If a run fails, follow the troubleshoot skill. The usual causes are:
 - a runner that can't reach the server, or whose account has no access to the databases. A runner installed as a service runs as another Windows account (`NT AUTHORITY\NETWORK SERVICE` by default), so Windows sign-in fails there even though it works for them.
 - a missing secret
 - Flyway not on the runner's `PATH`
+- on GitHub Actions, Windows blocking PowerShell scripts ("running scripts is disabled on this system"): see the troubleshoot skill
 - a baseline backup that doesn't exist on the server ("Cannot open backup device"): see the check at the top of this step.
 
 The baseline backup must be readable by the SQL Server the pipeline connects to. On the same server, that's already the case.

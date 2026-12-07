@@ -23,7 +23,7 @@ Progress for the project in this folder. Your AI assistant fills this in as you 
 |---|---|
 | Starting point (new sandbox / existing project: its folder, target and report environments) | |
 | Database platform (SQL Server / Oracle / PostgreSQL / MySQL / other: name it) | |
-| Server kind (machine or VM / Azure SQL MI / Azure SQL Database / other) | |
+| Server kind (machine or VM / container / Azure SQL MI / Azure SQL Database / other; full-text: yes / no) | |
 | Sign-in (Windows / SQL or database login) | |
 | Source (database on the server / backup or dump file / sample) | |
 | Large or complex? | |

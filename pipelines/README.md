@@ -3,7 +3,7 @@
 Optional. Your AI assistant offers to set one up with you once the sandbox works. Every pipeline here does the same two things, for one downstream environment, **Test**:
 
 1. **Check:** a report built on the scratch **Check** database. It shows what will change, any drift on Test, code-review findings and the exact SQL that would run.
-2. **Deploy:** applies the pending migrations to Test, and saves a snapshot so the next run can spot drift.
+2. **Deploy:** applies the pending migrations to Test, and saves a snapshot: a record of what was deployed.
 
 Prod stays a manual step in the sandbox.
 

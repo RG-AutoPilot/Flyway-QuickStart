@@ -6,3 +6,4 @@ drift-resolution/
 *.dmp
 backups/*
 !backups/README.md
+.claude/settings.local.json

@@ -17,7 +17,8 @@
 #   TARGET_DATABASE_USERNAME, TARGET_DATABASE_PASSWORD    only for a SQL or database login
 #     (left unset, Windows sign-in is used)
 # Optional: add required reviewers to the "test" environment (Settings > Environments) so the
-# deployment waits for someone to read the report.
+# deployment waits for someone to read the report. In a private repo, GitHub Free, Pro and Team
+# don't offer them.
 # ===========================
 
 name: Flyway   # for a project in flyway-projects/<Name>/: Flyway <Name>
