@@ -10,11 +10,12 @@ If you already have a Flyway Enterprise project, skip the sandbox and go straigh
 
 ## Start
 
-1. Make sure you are signed into GitHub with your own credentials.
-2. On GitHub, click **Use this template** to make your own copy, and then clone that to your computer. Make it private, because it will hold your server and database names. It then becomes the home for an optional CI/CD pipeline. 
-3. Using your AI assistant, navigate to the the folder you just cloned, the one with the `AGENTS.md` and `flyway.toml` files, not a folder above it. Otherwise the assistant can't find its instructions.
-4. Type **start** in the assistant's chat, not in a terminal. (In PowerShell, `start` is a different command. If you see a `FilePath:` prompt, press Ctrl+C.) For a command-line assistant, launch it first (for example `claude`, `gemini` or `codex`), then type **start** at its prompt.
-5. Answer its first question: set up a new sandbox, or go straight to a pipeline for a project you already have.
+1. Make sure you are signed into GitHub with your own credentials
+2. On GitHub, click **Use this template** to make your own copy of the repository.  Make it private, because it will hold your server and database names. 
+3. Clone your new repository to your computer. 
+4. Using your AI assistant, navigate to the the folder you just cloned, the one with the `AGENTS.md` and `flyway.toml` files, not a folder above it. Otherwise the assistant can't find its instructions.
+5. Type **start** in the assistant's chat, not in a terminal. (In PowerShell, `start` is a different command. If you see a `FilePath:` prompt, press Ctrl+C.) For a command-line assistant, launch it first (for example `claude`, `gemini` or `codex`), then type **start** at its prompt.
+6. Answer its first question: set up a new sandbox, or go straight to a pipeline for a project you already have.
 
 Your assistant asks one question at a time and writes the configuration. It gives you anything you need to run yourself (a SQL script and a few Flyway commands) and explains each one first. When you've run something, just reply **done**. Paste the output only if something goes wrong. Reports open in your browser by themselves. If the assistant doesn't pick up the instructions on its own, say **"Read AGENTS.md and start."**
 
