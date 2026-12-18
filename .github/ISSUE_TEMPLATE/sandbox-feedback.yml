@@ -1,0 +1,63 @@
+name: Sandbox feedback
+description: Something in the Flyway sandbox didn't work, or could be clearer.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying the sandbox. Leave out passwords, tokens, server and database names, and any data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you were doing, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: step
+    attributes:
+      label: Where in the setup
+      description: The step or workflow, as your assistant named it.
+      placeholder: e.g. Connect Flyway, Catch drift, Pipeline
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      description: The exact error, if there was one, with names removed.
+      render: text
+  - type: input
+    id: flyway-version
+    attributes:
+      label: flyway --version
+      placeholder: e.g. Flyway Enterprise Edition 13.12.0
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Database platform
+      options:
+        - SQL Server
+        - Oracle
+        - PostgreSQL
+        - MySQL
+        - Other
+  - type: input
+    id: server
+    attributes:
+      label: Server kind
+      placeholder: e.g. SQL Server 2022 Developer on this PC, an Express named instance, a Docker container
+  - type: input
+    id: ai-tool
+    attributes:
+      label: AI assistant
+      placeholder: e.g. Claude Code, GitHub Copilot in VS Code, Cursor
+  - type: dropdown
+    id: pipeline
+    attributes:
+      label: Pipeline tool
+      options:
+        - None
+        - GitHub Actions
+        - Azure DevOps
+        - Jenkins
+        - GitLab
+        - Other

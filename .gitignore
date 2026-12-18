@@ -1,7 +1,9 @@
 *.user.toml
 support-report*.md
 reports/
+drift-resolution/
 *.bak
 *.dmp
 backups/*
 !backups/README.md
+.claude/settings.local.json

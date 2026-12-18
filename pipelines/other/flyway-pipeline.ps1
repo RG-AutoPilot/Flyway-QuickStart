@@ -1,7 +1,7 @@
 <#
   Flyway sandbox pipeline for any CI/CD tool. The simplest version:
     1. Check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
-    2. Deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
+    2. Deploy: applies pending migrations to Test and saves a snapshot: a record of what was deployed.
   Set up: pipelines/other/README.md. Test and Check are environment names in the project's flyway.toml.
 
   Run it from the top of the repo as one step:

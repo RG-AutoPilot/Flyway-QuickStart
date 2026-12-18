@@ -18,6 +18,8 @@ GitLab.com hosts the project; the runner (the program that runs the jobs) runs o
    If jobs fail with "pwsh is not recognized", PowerShell 7 isn't installed. Either install it, or change `shell = "pwsh"` to `shell = "powershell"` in `config.toml` there and restart the runner.
 5. **Run it:** **Build > Pipelines > Run pipeline**. The report is under the check job's **Job artifacts**.
 
+**When it runs:** a push to the default branch starts it only when it changes `migrations/` or `flyway.toml`. After any other fix, start a fresh run with **Run pipeline**. **Retry** repeats the commit the failed run used, without your fix.
+
 ## Use your team's GitLab
 
 - **Runner:** a Windows shell runner that can reach the database server, with the Flyway CLI on its `PATH`. If it only takes tagged jobs, add `tags: [ <its tag> ]` to both jobs. With Windows sign-in, the runner's account needs access to the databases.
@@ -26,4 +28,4 @@ GitLab.com hosts the project; the runner (the program that runs the jobs) runs o
 
 ## Another project in this repo
 
-GitLab runs one CI/CD configuration file per GitLab project. So once the repo has a project in `flyway-projects/<Name>/`, change the configuration file (step 2) to `pipelines/gitlab/projects.gitlab-ci.yml`, and add a job for the new project there by copying the commented example: its `changes` path is `flyway-projects/<Name>/migrations/**/*` and `PROJECT_PATH` is `flyway-projects/<Name>`. Each job starts `flyway.gitlab-ci.yml` as a child pipeline for its project, when that project's migrations change, or for every project from **Run pipeline**. The variables and runner are shared.
+GitLab runs one CI/CD configuration file per GitLab project. So once the repo has a project in `flyway-projects/<Name>/`, change the configuration file (step 2) to `pipelines/gitlab/projects.gitlab-ci.yml`, and add a job for the new project there by copying the commented example: its `changes` paths are `flyway-projects/<Name>/migrations/**/*` and `flyway-projects/<Name>/flyway.toml`, and `PROJECT_PATH` is `flyway-projects/<Name>`. Each job starts `flyway.gitlab-ci.yml` as a child pipeline for its project, when that project's migrations or `flyway.toml` change, or for every project from **Run pipeline**. The variables and runner are shared.

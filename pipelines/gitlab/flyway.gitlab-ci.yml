@@ -1,7 +1,9 @@
 # Flyway sandbox pipeline for GitLab CI/CD (Windows shell runner). The simplest version:
 #   1. check:  a report built on the Check database: changes, drift on Test, code review, SQL to run.
-#   2. deploy: applies pending migrations to Test and saves a snapshot for the next drift check.
+#   2. deploy: applies pending migrations to Test and saves a snapshot: a record of what was deployed.
 # Set up: pipelines/gitlab/README.md. Test and Check are environment names in the project's flyway.toml.
+# Runs when a change to the project's migrations/ or flyway.toml reaches the default branch, or from Run pipeline.
+# After any other fix, start it with Run pipeline: Retry repeats the old commit, without the fix.
 #
 # One project: point the GitLab project's CI/CD configuration file at this file.
 # Several projects (flyway-projects/<Name>/): point it at projects.gitlab-ci.yml instead, which runs this
@@ -21,7 +23,7 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "parent_pipeline"         # started by projects.gitlab-ci.yml
     - if: $CI_PIPELINE_SOURCE == "web"                     # Build > Pipelines > Run pipeline
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      changes: [ migrations/**/* ]
+      changes: [ migrations/**/*, flyway.toml ]
 
 # -workingDirectory makes Flyway read the project, and write the report into its reports/ folder.
 check:
