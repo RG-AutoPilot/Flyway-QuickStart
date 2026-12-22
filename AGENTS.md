@@ -4,9 +4,9 @@ This repo is a ready-made **Flyway Enterprise sandbox project** for SQL Server, 
 
 ## What to do
 
-- **"start", "set up", "get started", "next", "where am I":** read `.claude/skills/flyway-setup/SKILL.md` and follow it. It works in any AI tool. If yours has no skills feature, treat the file as your instructions. Someone who already has a Flyway Enterprise project can go straight to setting up a pipeline for it.
-- **An error, "problem", "stuck", or a step that failed twice:** read `.claude/skills/flyway-troubleshoot/SKILL.md` and follow it, then return to the setup.
-- **Progress and decisions** live in `Documentation/project-profile.md` (main project) and `flyway-projects/<Name>/project-profile.md` (each further project). Read the current project's first; update it at the end of each phase.
+- **"start", "set up", "get started", "next", "where am I":** read `playbook/ROUTER.md` and follow it. It works in any AI tool: it sends you to one short phase file at a time in `playbook/phases/`, so open only that file. (`.claude/skills/` holds thin wrappers for tools with a skills feature.) Someone who already has a Flyway Enterprise project can go straight to setting up a pipeline for it.
+- **An error, "problem", "stuck", or a step that failed twice:** read `playbook/troubleshoot.md` and follow it, then return to the setup.
+- **Progress and decisions** live in `Documentation/project-profile.md` (main project) and `flyway-projects/<Name>/project-profile.md` (each further project). Read the current project's first: its `Next:` line names the phase file to open. Update it at the end of each phase.
 - **Reference, only when you need detail:** `Documentation/FlywayAIDump/` (SQL Server library; start at file 00's routing table) and https://documentation.red-gate.com.
 
 Already here: `flyway.toml` (settings), `Scripts/` (create-databases SQL, CLI installer), code-review rules (`Rules/`, `sqlfluff.cfg`), a filter (`Filter.scpf`) and optional pipelines (`pipelines/`, one folder per CI/CD tool). Empty on purpose: `schema-model/`, `migrations/` and the environments in `flyway.toml`.

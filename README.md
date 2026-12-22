@@ -64,7 +64,8 @@ Progress is saved in `Documentation/project-profile.md` (and `flyway-projects/<N
 | Path | What it is |
 |---|---|
 | `AGENTS.md` | Instructions your AI assistant reads. `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` point to it |
-| `.claude/skills/` | The guided setup and troubleshooting playbooks |
+| `playbook/` | The guided setup: `ROUTER.md` picks one short phase file in `phases/` at a time, so small AI models can follow it. Troubleshooting is `troubleshoot.md` |
+| `.claude/skills/` | Thin wrappers that point AI tools with a skills feature at `playbook/` |
 | `flyway.toml` | The main Flyway project's settings. Your environments are added during setup |
 | `schema-model/`, `migrations/` | The main project's. Empty until the setup fills them |
 | `flyway-projects/` | One folder per further database project, each made with `flyway init` |

@@ -4,6 +4,8 @@ Progress for the project in this folder. Your AI assistant fills this in as you 
 
 ## Progress
 
+Next: 00-detect-state.md
+
 | Phase | Status | Notes |
 |---|---|---|
 | Welcome and Flyway check | not started | |
