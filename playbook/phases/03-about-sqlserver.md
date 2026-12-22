@@ -56,6 +56,8 @@ If it's stopped, they start it in **Services**.
 >
 > Reply 1 or 2.
 
+**2 (SQL login):** say in one line that passwords never go in project files, so Flyway Desktop will save the login when Flyway is connected. If the profile says Desktop isn't installed, add that you'll download it for them at that point.
+
 ## C. Check the connection and rights now
 
 Before anything else depends on them, ask them to open a **new** connection to that server in SSMS or Azure Data Studio, signing in the way they just chose (in SSMS: **Connect**, **Database Engine**). An open connection keeps the login it started with, even after signing out and in again. Then they run:
@@ -137,6 +139,8 @@ Propose `<Name>_Dev`, `<Name>_Test`, `<Name>_Prod`, `<Name>_Shadow`, `<Name>_Che
 > Reply 1, or 2 with the prefix.
 
 ## Finish
+
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
 
 In `project-profile.md`, fill in the choices: "Server kind" (with full-text yes/no), "Sign-in", "Source", "Large or complex?", "Database names". Set "About your database" to **done**.
 

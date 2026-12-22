@@ -85,4 +85,6 @@ Tell them: **Schema model** compares Dev with `schema-model/`, and **Generate mi
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 On Windows, note in `project-profile.md` whether Flyway Desktop is installed (in the decision log). Don't change `Next:`. Go back to the `Next:` file, or to the phase that sent you here, and carry on.

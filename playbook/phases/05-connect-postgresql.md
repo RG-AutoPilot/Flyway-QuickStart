@@ -134,7 +134,7 @@ Then send these steps, in these words:
 > Reply **done** when it's saved.
 
 - **Answer 2 (different logins):** add "Repeat step 3 for every environment" before *done*.
-- **Answer 1 (same login):** when they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. The password line is only a reference to Desktop's secret store. Tell them you did.
+- **Answer 1 (same login):** when they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. If `flyway.user.toml` isn't there, or has no `user` line under development, Desktop hasn't saved the login yet: ask them to click **Save** on **development** again and reply **done**. Never write the login lines yourself. The password line is only a reference to Desktop's secret store. Tell them you did.
 
 ## D. Check the connection
 
@@ -159,6 +159,8 @@ If it fails, give the one matching fix in one plain sentence, then run the same 
 Two failed fixes: open `playbook/troubleshoot.md`.
 
 ## Finish
+
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
 
 In `project-profile.md`:
 - Set "Flyway connected (`flyway.toml`)" to **done**.

@@ -33,7 +33,7 @@ Other replies they may use: `done` (they ran what you gave them), `back`, `skip`
 
 ## At the end of every phase
 
-The phase file names the next file. Write it into `project-profile.md` as `Next: <file>` and set that phase's row in the Progress table. Never call a phase done because a file exists: only when its check passed.
+The phase file names the next file. Only once the phase's check has passed, and before your closing message, write it into `project-profile.md` as `Next: <file>` and set that phase's row in the Progress table, then read the `Next:` line back to confirm it changed. Updating `project-profile.md` never needs the user's OK first. Never call a phase done because a file exists.
 
 ## Project in `flyway-projects/<Name>/`
 

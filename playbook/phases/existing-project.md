@@ -74,6 +74,8 @@ The change report needs an environment Flyway can rebuild (one with a `provision
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Record the starting point: "existing project" with its folder, the target environment and the report environment (or "none").
 - Set `Next: 10-pipeline.md`. They've already said yes, so it starts at the tool question without *Not now*.

@@ -111,6 +111,8 @@ Then ask:
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Workflows tried (deploy, check, undo, drift)" to **done**, noting which ones they tried (and Prod, if they released it).
 - **1:** set `Next: 10-pipeline.md`. They've already said yes, so ask its first question without *Not now*.

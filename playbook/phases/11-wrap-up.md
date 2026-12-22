@@ -46,6 +46,8 @@ Ask:
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Wrap-up" to **done**.
 - Add a decision-log line: `YYYY-MM-DD - sandbox finished - <one line on what they have>`.

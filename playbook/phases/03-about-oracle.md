@@ -89,6 +89,8 @@ For a project in `flyway-projects/<Name>/`, the name must differ from every othe
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`, fill in the Choices rows: Server kind (host and port), Sign-in (database login, through Flyway Desktop), Source (PDB service and schema, dump file, or HR sample), Large or complex?, Baseline method (Data Pump), Database names. Set "About your database" to **done** and `Next: 04-create-oracle.md`.
 
 Tell them in one line: next you'll create the six sandbox PDBs and copy the structure in. Ask them to reply **next**.

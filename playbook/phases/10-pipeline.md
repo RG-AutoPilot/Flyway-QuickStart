@@ -83,4 +83,6 @@ The tool's README in `pipelines/<tool>/` says what changes for a separate repo.
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`, record in the Pipeline row: the tool, the route (this machine or the team's tool), and where the code and the pipeline live. Set `Next: 10-pipeline-build.md` and go there straight away.

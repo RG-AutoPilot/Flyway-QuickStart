@@ -23,7 +23,7 @@ If one is found, offer `localhost` and port 5432 as the default. Ask:
 >
 > Reply with the host, port and login (for example `localhost`, `5432`, `postgres`).
 
-An admin login (`postgres`) keeps the restore simple. A managed cloud database is fine as the source; for the sandbox, a free local install is easiest. Record the server, port and login name (never the password) in the profile. Sign-in is always a database login with a password, which Flyway Desktop stores later.
+An admin login (`postgres`) keeps the restore simple. Passwords never go in project files: Flyway Desktop saves the login when Flyway is connected, and you'll download Desktop for them then if it isn't installed. A managed cloud database is fine as the source; for the sandbox, a free local install is easiest. Record the server, port and login name (never the password) in the profile. Sign-in is always a database login with a password, which Flyway Desktop stores later.
 
 ## B. Your database
 
@@ -82,6 +82,8 @@ Propose lowercase names with underscores: `<name>_dev`, `<name>_test`, `<name>_p
 > Reply 1, or the name you'd like.
 
 ## Finish
+
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
 
 In `project-profile.md`:
 - Fill in the Choices rows: Server kind, Sign-in ("database login"), Source, Large or complex?, Baseline method ("baseline script"), Database names.

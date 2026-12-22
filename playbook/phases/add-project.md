@@ -93,6 +93,8 @@ Copy `Documentation/project-profile-template.md` to `flyway-projects/<Name>/proj
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 From now on the current project is `flyway-projects/<Name>`. In its `project-profile.md`, set `Next:` from the platform, skipping the platform question there:
 
 | Platform | Next |

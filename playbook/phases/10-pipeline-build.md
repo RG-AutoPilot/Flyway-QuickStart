@@ -89,6 +89,8 @@ The baseline backup must be readable by the SQL Server the pipeline connects to.
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Pipeline (optional)" to **done**, with the tool and where it runs.
 - Set `Next: 11-wrap-up.md`.

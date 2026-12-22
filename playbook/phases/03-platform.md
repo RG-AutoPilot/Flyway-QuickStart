@@ -49,6 +49,8 @@ Then ask:
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Database platform" in the choices.
 - Set "About your database" to **in progress**.

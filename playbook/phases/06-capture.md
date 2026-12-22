@@ -62,6 +62,8 @@ For 1: under `[redgateCompare.sqlserver.options.ignores]` in `flyway.toml`, set 
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Schema model captured" to **done**.
 - Record anything you filtered under "Things Flyway ignores (filters)".

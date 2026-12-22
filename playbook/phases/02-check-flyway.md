@@ -46,6 +46,8 @@ On macOS or Linux, skip this.
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Welcome and Flyway check" to **done**, noting the Flyway edition and whether Flyway Desktop is installed.
 - Starting point `new sandbox`: set `Next: 03-platform.md`.

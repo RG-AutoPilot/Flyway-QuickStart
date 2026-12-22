@@ -55,7 +55,7 @@ filterFile = "filter.rgf"
 
 Say: "I'll add your databases to `flyway.toml` so Flyway knows where they are."
 
-Replace the commented environments block (the line starting `# ENVIRONMENTS` to the end of the file) with the text below. Fill in `<host>`, `<port>`, `<NAME>` (uppercase) and `<SCHEMA>` (uppercase). `schemas` goes on each environment: never under `[flyway]`, which Flyway rejects ("Unknown: 'flyway.schemas'").
+Replace the commented environments block (from the dashed `# ----` line just above `# ENVIRONMENTS` to the end of the file) with the text below. Fill in `<host>`, `<port>`, `<NAME>` (uppercase) and `<SCHEMA>` (uppercase). `schemas` goes on each environment: never under `[flyway]`, which Flyway rejects ("Unknown: 'flyway.schemas'").
 
 For a project in `flyway-projects/<Name>/`, also change: `flyway_baseline.dmp` to `<name>_baseline.dmp` (lowercase, for example `hr_baseline.dmp`), and the three connect variables to `FLYWAY_<NAME>_SHADOW_CONNECT`, `FLYWAY_<NAME>_CHECK_CONNECT` and `FLYWAY_<NAME>_BUILD_CONNECT` (uppercase). If the user brought their own dump file, use its name.
 
@@ -144,7 +144,7 @@ Start-Process "<app>"
 >
 > Reply **done** when it's saved.
 
-When they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. The password line is only a reference to Desktop's secret store. Tell them you did.
+When they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. If `flyway.user.toml` isn't there, or has no `user` line under development, Desktop hasn't saved the login yet: ask them to click **Save** on **development** again and reply **done**. Never write the login lines yourself. The password line is only a reference to Desktop's secret store. Tell them you did.
 
 ## E. Check the connection
 
@@ -165,6 +165,8 @@ Success: it connects and lists no migrations. If it fails:
 Two failed fixes: open `playbook/troubleshoot.md`.
 
 ## Finish
+
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
 
 In `project-profile.md`, set "Flyway connected (`flyway.toml`)" to **done**, and `Next: 06-capture.md`.
 

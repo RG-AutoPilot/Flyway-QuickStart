@@ -63,6 +63,8 @@ If the baseline's version carried a timestamp, use that full version, quoted, in
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 When they say *done*, in `project-profile.md`:
 - Set "Baseline set (Test and Prod marked)" to **done**.
 - If you changed filters or `ignoreFullTextIndexing`, note it under "Things Flyway ignores (filters)".

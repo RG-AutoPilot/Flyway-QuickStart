@@ -67,6 +67,8 @@ Simplest cause first. Give the one matching fix in one plain sentence.
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Baseline backup or dump file" to `backups/<name>_schema.sql`.
 - Set "Sandbox databases created" to **done**.

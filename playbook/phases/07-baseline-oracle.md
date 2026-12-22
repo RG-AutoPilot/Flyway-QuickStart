@@ -59,6 +59,8 @@ Success says "Successfully baselined schema with version: 001" for each. Ask the
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`, set "Baseline set (Test and Prod marked)" to **done**, and `Next: 08-first-migration.md`.
 
 Tell them in one line: the baseline is set, and next they'll make a small change in Dev for Flyway to turn into a migration. Ask them to reply **next**.

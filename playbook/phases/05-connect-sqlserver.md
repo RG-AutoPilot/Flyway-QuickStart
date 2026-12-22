@@ -13,11 +13,11 @@ Goal: `flyway.toml` knows the six sandbox databases, and Flyway can reach Dev.
 
 Say: "I'll add your databases to `flyway.toml` so Flyway knows where they are."
 
-In `flyway.toml`, replace everything from the line starting `# ENVIRONMENTS` to the end of the file with the text below. Fill in:
+In `flyway.toml`, replace everything from the dashed `# ----` line just above `# ENVIRONMENTS` to the end of the file with the text below. Fill in:
 - `<host>`: the server from the profile.
   - `localhost` stays `localhost`.
   - A port written `localhost,1435` becomes `localhost:1435`.
-  - A named instance such as `localhost\SQLEXPRESS` becomes `localhost;instanceName=SQLEXPRESS`. Never put a backslash in a URL: Flyway rejects the file.
+  - A named instance `<host>\<instance>` becomes `<host>;instanceName=<instance>`: `localhost\SQLEXPRESS` becomes `localhost;instanceName=SQLEXPRESS`, and `LAP-042\SQLEXPRESS` becomes `LAP-042;instanceName=SQLEXPRESS`. Never put a backslash in a URL: Flyway rejects the file.
 - `<Prefix>`: the database prefix from the profile.
 - `<baseline file>`: the baseline backup file from the profile, for example `Sales_FlywayBaseline.bak`.
 - **SQL login:** delete `integratedSecurity=true;` from all six URLs.
@@ -104,7 +104,7 @@ Then send these steps, in these words:
 > Reply **done** when it's saved.
 
 - **Answer 2 (different logins):** add "Repeat step 3 for every environment" before *done*.
-- **Answer 1 (same login):** when they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. The password line is only a reference to Desktop's secret store. Tell them you did.
+- **Answer 1 (same login):** when they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. If `flyway.user.toml` isn't there, or has no `user` line under development, Desktop hasn't saved the login yet: ask them to click **Save** on **development** again and reply **done**. Never write the login lines yourself. The password line is only a reference to Desktop's secret store. Tell them you did.
 
 ## C. Check the connection
 
@@ -129,6 +129,8 @@ If it fails, give the one matching fix in one plain sentence, then run the same 
 Two failed fixes: open `playbook/troubleshoot.md`.
 
 ## D. Finish
+
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
 
 In `project-profile.md`:
 - Set "Flyway connected (`flyway.toml`)" to **done**.

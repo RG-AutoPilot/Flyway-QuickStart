@@ -64,6 +64,8 @@ If something fails, the common causes are invalid objects, or objects that depen
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "First migration generated" to **done**.
 - Set `Next: 09-workflows.md`.

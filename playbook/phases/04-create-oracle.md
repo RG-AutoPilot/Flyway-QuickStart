@@ -89,6 +89,8 @@ Two failed fixes: open `playbook/troubleshoot.md`.
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`: set "Baseline backup or dump file" to `FLYWAY_DUMP:flyway_baseline.dmp` (or their file name) and the dump folder, and "Sandbox databases created" to **done**. Set `Next: 05-connect-oracle.md`.
 
 Tell them in one line: the sandbox PDBs are ready, and next you'll connect Flyway to them. Ask them to reply **next**.

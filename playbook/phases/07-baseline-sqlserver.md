@@ -42,6 +42,8 @@ They were restored from the same backup, so they're already at the starting poin
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 When they say *done*, in `project-profile.md`:
 - Set "Baseline set (Test and Prod marked)" to **done**.
 - Set `Next: 08-first-migration.md`.

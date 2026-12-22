@@ -48,6 +48,8 @@ Success says "Successfully baselined schema with version: 001" for each. Ask the
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Baseline set (Test and Prod marked)" to **done**.
 - Add to the decision log: `<today> - baseline script B001 generated from Dev - PostgreSQL has no Backup as Baseline`.

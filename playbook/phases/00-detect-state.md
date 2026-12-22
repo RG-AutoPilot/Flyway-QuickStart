@@ -87,6 +87,8 @@ If you're already in a conversation about the setup, don't greet again. Continue
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 Write the `Next:` line in `project-profile.md`:
 - Fresh or cleared: `Next: 01-welcome.md`
 - Their setup, connects: keep the existing `Next:` line

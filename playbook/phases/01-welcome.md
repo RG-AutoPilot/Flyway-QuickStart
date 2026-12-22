@@ -30,6 +30,8 @@ Then ask:
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 In `project-profile.md`:
 - Set "Welcome and Flyway check" to **in progress**.
 - In the choices, set "Starting point" to `new sandbox` (1 or 3) or `existing project` (2).

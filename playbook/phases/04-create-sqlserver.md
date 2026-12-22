@@ -48,6 +48,8 @@ Start with the simplest cause. Give the one matching fix in one plain sentence; 
 
 ## Finish
 
+Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
+
 When they say *done* (the script ended with "Done."), in `project-profile.md`:
 - Set "Sandbox databases created" to **done**.
 - Set "Baseline backup or dump file" to the `@BaselineBackupFile` value.
