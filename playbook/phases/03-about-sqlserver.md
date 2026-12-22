@@ -80,7 +80,7 @@ Note the kind of server:
 ## D. Your database
 
 > Which existing database should the sandbox start from? It's only the source: Flyway reads its structure once and never changes it. The setup copies that structure, never the data, into a new **Dev** database: the development database, where you make changes and Flyway picks them up. How shall we bring it in?
-> 1. It's already on that server
+> 1. It's already on that server (default)
 > 2. I have a backup file (`.bak`) of it
 > 3. It's on another server
 > 4. I'd rather use a sample database
@@ -115,7 +115,7 @@ It must have real tables. Never create an empty Dev database.
 
 > Is it large or complex? For example thousands of objects, several filegroups, or references to other databases or linked servers.
 > 1. Yes
-> 2. No
+> 2. No (default)
 > 3. Not sure
 >
 > Reply 1, 2 or 3.

@@ -68,7 +68,7 @@ Ask:
 
 > Is it large or complex? For example thousands of objects, or references to other schemas or databases.
 > 1. Yes
-> 2. No
+> 2. No (default)
 > 3. Not sure
 >
 > Reply 1, 2 or 3.

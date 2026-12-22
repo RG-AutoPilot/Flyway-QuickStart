@@ -31,7 +31,7 @@ On MariaDB, leave out `--set-gtid-purged=OFF`.
 - A schema-only `.sql` file: it goes straight into `backups/`, named `<name>_schema.sql`.
 - A dump with data: they restore it on the sandbox server their usual way first, then dump it as above.
 
-Success: `backups/<name>_schema.sql` exists. Check for it yourself.
+Success: `backups/<name>_schema.sql` exists. Check for it yourself. If you can't see their files, ask them to run `Test-Path backups/<name>_schema.sql` and tell you whether it says `True`.
 
 ## C. The create-databases script
 

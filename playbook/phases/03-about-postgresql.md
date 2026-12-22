@@ -21,7 +21,7 @@ If one is found, offer `localhost` and port 5432 as the default. Ask:
 
 > Which PostgreSQL server should the sandbox databases go on? Pick one where you can create and drop databases. A free local install on your own machine is ideal; a dev/test server is fine too. Never production. What's its host name and port, and which login will you use?
 >
-> Reply with the host, port and login (for example `localhost`, `5432`, `postgres`).
+> Reply with the host, port and login (for example `localhost`, `5432`, `postgres`). Only the login name: never type a password here. Flyway Desktop asks for it later.
 
 An admin login (`postgres`) keeps the restore simple. Passwords never go in project files: Flyway Desktop saves the login when Flyway is connected, and you'll download Desktop for them then if it isn't installed. A managed cloud database is fine as the source; for the sandbox, a free local install is easiest. Record the server, port and login name (never the password) in the profile. Sign-in is always a database login with a password, which Flyway Desktop stores later.
 
@@ -59,7 +59,7 @@ It must have real tables. Never create an empty Dev database.
 
 > Is it large or complex? For example thousands of objects, or references to other databases.
 > 1. Yes
-> 2. No
+> 2. No (default)
 > 3. Not sure
 >
 > Reply 1, 2 or 3.

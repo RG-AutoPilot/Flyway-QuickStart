@@ -35,7 +35,7 @@ pg_dump -h <source host> -p <port> -U <login> --schema-only --no-owner --no-priv
   ```
 - A plain dump with data: they restore it on the sandbox server their usual way first, then dump it as above.
 
-Success: `backups/<name>_schema.sql` exists. Check for it yourself.
+Success: `backups/<name>_schema.sql` exists. Check for it yourself. If you can't see their files, ask them to run `Test-Path backups/<name>_schema.sql` and tell you whether it says `True`.
 
 ## C. The create-databases script
 

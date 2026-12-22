@@ -83,7 +83,7 @@ Say that passwords never go in project files, so Flyway Desktop stores the login
 Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'Flyway Desktop*' | Select-Object -First 1 -ExpandProperty InstallLocation
 ```
 
-- **No output:** it isn't installed. Say you're starting the download in their browser, run `Start-Process https://download.red-gate.com/Flyway_Desktop.exe`, and ask them to install it, sign in with their Redgate account and reply **done**. Never run the installer yourself. Then run the lookup again.
+- **No output:** it isn't installed. Say you're starting the download in their browser, run `Start-Process https://download.red-gate.com/Flyway_Desktop.exe`, and ask them to install it, sign in with their Redgate account and reply **done**. Never run the installer yourself. Then run the lookup again. Once it's found, update any profile note that says Desktop isn't installed.
 - **A folder:** the app is `<that folder>\flyway-desktop\Flyway Desktop.exe`.
 
 **Open it.** Say you're starting Flyway Desktop and copying the project's path to their clipboard. Run:
@@ -104,7 +104,7 @@ Then send these steps, in these words:
 > Reply **done** when it's saved.
 
 - **Answer 2 (different logins):** add "Repeat step 3 for every environment" before *done*.
-- **Answer 1 (same login):** when they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. If `flyway.user.toml` isn't there, or has no `user` line under development, Desktop hasn't saved the login yet: ask them to click **Save** on **development** again and reply **done**. Never write the login lines yourself. The password line is only a reference to Desktop's secret store. Tell them you did.
+- **Answer 1 (same login):** when they say *done*, open `flyway.user.toml`. Copy the `user` and `password` lines under development to each of the other five environments there. If `flyway.user.toml` isn't there, or has no `user` line under development, Desktop hasn't saved the login yet: ask them to click **Save** on **development** again and reply **done**. Only ever copy the lines Desktop saved: never type a username or password into the file yourself. The password line is only a reference to Desktop's secret store. Tell them you did.
 
 ## C. Check the connection
 
