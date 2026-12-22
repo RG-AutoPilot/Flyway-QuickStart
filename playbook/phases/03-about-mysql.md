@@ -28,7 +28,7 @@ An admin login (`root`) keeps the restore simple. Passwords never go in project 
 ## B. Your database
 
 > Which existing database should the sandbox start from? It's only the source: Flyway reads its structure once and never changes it. The setup copies that structure, never the data, into a new **Dev** database, where you make changes. How shall we bring it in?
-> 1. It's already on that server
+> 1. It's already on that server (default)
 > 2. I have a dump file of it
 > 3. It's on another server
 > 4. I'd rather use a sample database

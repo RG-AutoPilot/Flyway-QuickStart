@@ -21,6 +21,8 @@ Goal: `flyway.toml` is set up for PostgreSQL and knows the six sandbox databases
 >
 > Reply 1 or 2.
 
+**Stop here:** send this question on its own and wait for the reply. Don't change `flyway.toml` in this turn. Only after they answer 1, replace the settings below and then write the environments in B.
+
 With their OK, replace everything above the line starting `# ENVIRONMENTS` with the text below. Keep the existing `id` value. This drops the `[flyway.sqlserver…]` and `[redgateCompare.sqlserver…]` sections.
 
 ```toml

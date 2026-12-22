@@ -19,6 +19,8 @@ The shipped `flyway.toml` is for SQL Server. Ask:
 >
 > Reply 1 or 2.
 
+**Stop here:** send this question on its own and wait for the reply. Don't change `flyway.toml` in this turn. Only after they answer 1, replace the settings below and then write the environments in B.
+
 With their OK, replace everything above the environments section with the block below. Keep the existing `id`, and drop the `[flyway.sqlserver…]` and `[redgateCompare.sqlserver…]` sections:
 
 ```toml
