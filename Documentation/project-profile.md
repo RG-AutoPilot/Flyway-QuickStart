@@ -4,6 +4,8 @@ Your AI assistant fills this in as you go, so you can stop and pick up later. Ne
 
 ## Progress
 
+Next: 00-detect-state.md
+
 | Phase | Status | Notes |
 |---|---|---|
 | Welcome and Flyway check | not started | |
