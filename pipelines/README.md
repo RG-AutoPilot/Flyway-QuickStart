@@ -40,7 +40,7 @@ The main project is at the top of the repo; each further one is in `flyway-proje
 The secrets are shared, so the pipelines for all the projects use the same `FLYWAY_EMAIL` and `FLYWAY_TOKEN`. If the projects use different database logins, give each pipeline its own login secrets.
 
 Platform notes:
-- **Oracle:** remove `-code` from the check command, and add `FLYWAY_CHECK_CONNECT` as a secret (see `.claude/skills/flyway-setup/oracle.md`).
+- **Oracle:** remove `-code` from the check command, and add `FLYWAY_CHECK_CONNECT` as a secret (see `playbook/phases/05-connect-oracle.md`).
 - **PostgreSQL and MySQL:** use the login secrets.
 - **Linux or macOS runners:** the same Flyway commands work in bash. AutoPilot has Linux versions.
 
