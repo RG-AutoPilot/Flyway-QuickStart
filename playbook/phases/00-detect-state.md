@@ -50,7 +50,7 @@ If it names another machine, don't assume either way. Ask:
 
 ## D. Fresh or partway?
 
-- **Fresh** (every phase "not started", no environments): write `Next: 01-welcome.md` and open it.
+- **Fresh** (no environments, and every phase "not started" apart from "Architecture design"): if `Next:` says `architecture.md`, keep it; otherwise write `Next: 01-welcome.md`. Open that file.
 - **Partway:** first make sure it's **their** setup, on a server **this computer** can reach. This folder is a Git repo, so it can hold someone else's half-finished setup. Say you're checking Flyway can reach Dev, then run:
 
 ```powershell
@@ -74,7 +74,7 @@ flyway info -environment=development
 ## E. Clearing a project (only with their OK)
 
 Say what you'll clear: the progress and choices in `project-profile.md`, the environments in `flyway.toml`, and the files in `schema-model/` and `migrations/`. They stay in the Git history. With their OK:
-- In `project-profile.md`, set every phase back to "not started" and empty the choices and the decision log.
+- In `project-profile.md`, set every phase back to "not started" and empty the choices and the decision log. Keep the "Architecture design" row and `Documentation/architecture/`: they describe the team's process, not this computer's setup. Say they're kept, and that *architecture* updates them.
 - In `flyway.toml`, replace every `[environments.*]` section, and the comment block above them, with this one line:
   `# ENVIRONMENTS - intentionally empty. Your AI assistant adds them with you during setup.`
 - Delete everything in `schema-model/` and `migrations/` except each folder's `.gitignore`.
@@ -90,7 +90,7 @@ If you're already in a conversation about the setup, don't greet again. Continue
 Do this as the last step of the phase, only once its check has passed, and before your closing message. Use your file-editing tool, then read the `Next:` line back to confirm it changed.
 
 Write the `Next:` line in `project-profile.md`:
-- Fresh or cleared: `Next: 01-welcome.md`
+- Fresh or cleared: `Next: 01-welcome.md` (or keep `architecture.md` if architectural design is under way)
 - Their setup, connects: keep the existing `Next:` line
 
 Open that file and follow it.

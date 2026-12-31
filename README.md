@@ -19,7 +19,7 @@ If you already have a Flyway Enterprise project, skip the sandbox and go straigh
 
 Your assistant asks one question at a time and writes the configuration. It gives you anything you need to run yourself (a SQL script and a few Flyway commands) and explains each one first. When you've run something, just reply **done**. Paste the output only if something goes wrong. Reports open in your browser by themselves. If the assistant doesn't pick up the instructions on its own, say **"Read AGENTS.md and start."**
 
-Handy replies at any point: **done**, **where am I**, **desktop** (download Flyway Desktop, or open the project in it), **pipeline**, **new project** (add another database as its own project), **problem** and **end**.
+Handy replies at any point: **done**, **where am I**, **desktop** (download Flyway Desktop, or open the project in it), **pipeline**, **new project** (add another database as its own project), **architecture** (diagrams of your delivery process today and with Flyway), **problem** and **end**.
 
 **If your assistant asks about an MCP server called `flyway`:** it's optional. This folder registers Redgate's Flyway MCP server (preview) in `.mcp.json`, so assistants that support it, such as Claude Code and VS Code with Copilot, can call Flyway's development tools directly via the Flyway MCP. The setup doesn't need it. It only works once Flyway is installed and your databases are connected, so ignore any error from it until then.
 
@@ -32,6 +32,8 @@ Handy replies at any point: **done**, **where am I**, **desktop** (download Flyw
 - For the optional pipeline: nothing yet. The assistant can help you install GitHub Actions, Azure DevOps, Jenkins or GitLab on your machine, or use the tool your team already has.
 
 ## What happens
+
+**Optional first: architectural design.** The assistant asks how database changes reach production in your organisation today, then draws it alongside a suggested flow with Flyway. You get swimlane diagrams with each pain numbered, the open questions lettered, and each Flyway step marked with the pains it fixes. You can print them to PDF or save them as images for slides. A decisions file is written alongside, for the project and pipeline to build on. Nothing connects to your databases for this.
 
 1. **You answer a few questions:** which server, how to bring in your database (by name or from a backup file), and whether it's large or complex.
 2. **You bring in your database.** On SQL Server it's one script; on Oracle, PostgreSQL and MySQL, a dump command or two as well. It makes a dataless backup of your database (structure only, no data) as the baseline, and restores it as Dev, Test and Prod. It also creates scratch databases for Flyway. On SQL Server, this follows Redgate's [Backup as Baseline guide](https://documentation.red-gate.com/flyway/learn-more-about-flyway/how-to-articles/use-a-sql-server-backup-to-baseline-a-database).
@@ -64,7 +66,7 @@ Progress is saved in `Documentation/project-profile.md` (and `flyway-projects/<N
 | Path | What it is |
 |---|---|
 | `AGENTS.md` | Instructions your AI assistant reads. `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` point to it |
-| `playbook/` | The guided setup: `ROUTER.md` picks one short phase file in `phases/` at a time, so small AI models can follow it. Troubleshooting is `troubleshoot.md` |
+| `playbook/` | The guided setup: `ROUTER.md` picks one short phase file in `phases/` at a time, so small AI models can follow it. Troubleshooting is `troubleshoot.md`, and `architecture/` holds the diagram template and guide |
 | `.claude/skills/` | Thin wrappers that point AI tools with a skills feature at `playbook/` |
 | `flyway.toml` | The main Flyway project's settings. Your environments are added during setup |
 | `schema-model/`, `migrations/` | The main project's. Empty until the setup fills them |
@@ -72,7 +74,7 @@ Progress is saved in `Documentation/project-profile.md` (and `flyway-projects/<N
 | `Scripts/` | The create-databases scripts (SQL Server, Oracle, PostgreSQL, MySQL) and the Flyway CLI installer |
 | `Rules/`, `sqlfluff.cfg`, `Filter.scpf` | Code-review rules and the comparison filter |
 | `pipelines/` | Optional pipelines, one folder per tool, each with a setup guide: GitHub Actions and Azure DevOps (based on Flyway AutoPilot), Jenkins, GitLab, and a script for any other tool |
-| `Documentation/` | The progress file and a Flyway reference library for your assistant |
+| `Documentation/` | The progress file and a Flyway reference library for your assistant. If you start with architectural design, `Documentation/architecture/` holds your diagrams (`architecture.html`, open it in a browser) and `decisions.md` |
 | `reports/`, `backups/`, `drift-resolution/` | Created as you go (Flyway reports, schema-only dumps, scripts a drift check writes). Git ignores them |
 
 ## After the sandbox

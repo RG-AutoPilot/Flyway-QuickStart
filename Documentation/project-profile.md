@@ -9,6 +9,7 @@ Next: 00-detect-state.md
 | Phase | Status | Notes |
 |---|---|---|
 | Welcome and Flyway check | not started | |
+| Architecture design (optional) | not started | |
 | About your database | not started | |
 | Sandbox databases created | not started | |
 | Flyway connected (`flyway.toml`) | not started | |

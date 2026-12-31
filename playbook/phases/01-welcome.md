@@ -1,6 +1,6 @@
 # Phase 01: Welcome
 
-Goal: the user knows what's about to happen, and you know whether they want the sandbox or a pipeline for a project they already have.
+Goal: the user knows what's about to happen, and you know whether they want to begin with architectural design, and whether they want the sandbox or a pipeline for a project they already have.
 
 **From `project-profile.md` you need:** nothing yet.
 
@@ -9,6 +9,8 @@ Goal: the user knows what's about to happen, and you know whether they want the 
 - Plain, warm and short. Assume no Flyway or pipeline knowledge.
 - One question per message, with numbered answers and the default marked. End every message with exactly what to reply.
 
+**Back from architectural design, or already answered?** If the "Architecture design" row says **done** or **skipped**, don't greet them again or ask B: go straight to C.
+
 ## A. Welcome
 
 Short and warm. Cover, in a few lines:
@@ -16,7 +18,22 @@ Short and warm. Cover, in a few lines:
 - By the end, you'll have a Flyway project and a migration Flyway wrote for you, ready for you to try deploying, checking, drift and undo yourself. A pipeline is an optional extra.
 - Progress is saved, so you can stop any time, and questions are welcome at any point.
 
-Then ask:
+## B. Architecture first?
+
+In the same message as the welcome, ask:
+
+> Would you like to begin with architectural design? We'd map how database changes reach production today, and how they could with Flyway, as diagrams you can share. The decisions can then shape your project and pipeline.
+> 1. No, start the setup (default)
+> 2. Yes, begin with architectural design
+>
+> Reply 1 or 2.
+
+- **1:** set the "Architecture design" row to **skipped** and go to C. They can still say *architecture* at any time.
+- **2:** open `phases/architecture.md` straight away. It sets the `Next:` line itself, and brings them back here when it's done.
+
+## C. Your project
+
+Ask:
 
 > Do you already have a Flyway Enterprise project set up?
 > 1. No, let's set one up (default)

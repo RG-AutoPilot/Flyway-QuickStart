@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture diagrams</title>
+<!--
+  Architecture diagrams for the Flyway sandbox.
+  Your AI assistant copies this file to Documentation/architecture/architecture.html and replaces
+  only the text between DIAGRAM DATA START and DIAGRAM DATA END. Everything else draws the pages.
+  Open it in any browser: no internet needed. Print it to PDF, or save each page as SVG or PNG for slides.
+  Data format and rules: playbook/architecture/diagram-guide.md
+-->
+<style>
+  body { margin: 0; background: #eceff3; color: #262626; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  .toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 20px; background: #1f3864; color: #fff; font-size: 14px; }
+  .toolbar strong { margin-right: auto; font-size: 15px; }
+  button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 4px; border: 1px solid #b9c3d3; background: #fff; color: #1f3864; cursor: pointer; }
+  button:hover { background: #eef3fb; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 24px 20px 40px; }
+  .page, .register, #checks { width: min(100%, 1600px); box-sizing: border-box; }
+  .page { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
+  .page svg { display: block; width: 100%; height: auto; }
+  .page-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #eee; color: #666; font-size: 13px; }
+  .page-tools span { margin-right: auto; }
+  #checks { display: none; padding: 14px 20px; border: 2px solid #c00000; background: #fff5f5; color: #7a0000; font-size: 14px; }
+  #checks h2 { margin: 0 0 6px; font-size: 16px; }
+  #checks ul { margin: 0; padding-left: 20px; }
+  .register { background: #fff; padding: 32px 40px; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
+  .register h2 { margin: 0 0 6px; color: #1f3864; font-size: 24px; }
+  .register h3 { margin: 26px 0 8px; color: #1f3864; font-size: 17px; }
+  .register p { margin: 0; color: #666; font-style: italic; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid #e3e3e3; text-align: left; vertical-align: top; }
+  th { background: #f3f5f8; color: #1f3864; }
+  .dot { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; color: #fff; font-weight: 700; text-align: center; font-size: 13px; }
+  .dot.pain { background: #c62828; }
+  .dot.question { background: #b8860b; }
+  @media print {
+    @page { size: landscape; margin: 8mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; }
+    .toolbar, .page-tools, #checks { display: none !important; }
+    main { padding: 0; gap: 0; }
+    .page, .register { width: 100%; box-shadow: none; }
+    .page { break-after: page; break-inside: avoid; }
+    .page svg { max-height: 185mm; }
+    .register { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <strong id="doc-title">Architecture diagrams</strong>
+  <button type="button" onclick="window.print()">Print or save as PDF</button>
+</div>
+<main id="pages">
+  <div id="checks"></div>
+</main>
+
+<script>
+/* ===== DIAGRAM DATA START: your AI assistant replaces everything from here to DIAGRAM DATA END ===== */
+const ARCHITECTURE = {
+  title: "Example Co: database delivery today and with Flyway",
+  organisation: "Example Co",
+  pains: [
+    { n: 1, text: "The ticket is the only record of a change. The script lives in an attachment, not in source control.", source: "Example" },
+    { n: 2, text: "Approvals take several days, even for small changes.", source: "Example" },
+    { n: 3, text: "One central DBA team runs every change by hand, so changes queue.", source: "Example" },
+    { n: 4, text: "Scripts are reviewed by eye, and about a third go back to the developer.", source: "Example" },
+    { n: 5, text: "Rollback scripts are written by hand, and not always.", source: "Example" },
+    { n: 6, text: "A change reached Test but was missed on the way to Production.", source: "Example" },
+    { n: 7, text: "Hotfixes made directly in Production never reach source control.", source: "Example" }
+  ],
+  questions: [
+    { id: "A", text: "Who must approve a Production change, and is a change board involved?", who: "Release manager" },
+    { id: "B", text: "Should code-review errors stop the pipeline, or only be reported at first?", who: "DBA lead" }
+  ],
+  pages: [
+    {
+      title: "Example Co: how database changes reach Production today",
+      subtitle: "Reconstructed from a conversation with the team",
+      note: "Example data, to show the format. Red numbers are pains; amber letters are open questions.",
+      lanes: [
+        { id: "request", label: "1. Request and approval" },
+        { id: "deploy", label: "2. Manual deployment" },
+        { id: "fail", label: "3. What goes wrong" }
+      ],
+      nodes: [
+        { id: "write", lane: "request", col: 0, shape: "manual", text: "Developer writes a SQL script", sub: "App team, sometimes AI-assisted", pain: 4 },
+        { id: "ticket", lane: "request", col: 1, shape: "manual", text: "Raise a ticket", sub: "Script and rollback script attached", pain: 1 },
+        { id: "approve", lane: "request", col: 2, shape: "manual", text: "Approvals", sub: "Team lead, then change board", pain: 2, question: "A" },
+        { id: "queue", lane: "request", col: 3, shape: "manual", text: "DBA picks up the ticket", sub: "One central DBA team", pain: 3 },
+        { id: "run", lane: "deploy", col: 3, shape: "manual", state: "problem", text: "DBA runs the script by hand", sub: "Logs in to each server" },
+        { id: "test", lane: "deploy", col: 2, shape: "database", text: "Test", sub: "Run here first" },
+        { id: "prod", lane: "deploy", col: 1, shape: "database", text: "Production", sub: "Primary database" },
+        { id: "hotfix", lane: "fail", col: 0, shape: "step", state: "broken", text: "Hotfix made in Production", sub: "Never back in source control", pain: 7 },
+        { id: "rollback", lane: "fail", col: 1, shape: "manual", text: "Roll back by hand", sub: "When a script fails half-way", pain: 5 },
+        { id: "missed", lane: "fail", col: 2, shape: "step", state: "broken", text: "Change never promoted", sub: "Reached Test, missed in Production", pain: 6 }
+      ],
+      edges: [
+        { from: "write", to: "ticket" },
+        { from: "ticket", to: "approve" },
+        { from: "approve", to: "queue" },
+        { from: "queue", to: "run" },
+        { from: "run", to: "test" },
+        { from: "test", to: "prod", label: "then" },
+        { from: "test", to: "write", style: "dashed", label: "About a third go back to the developer" },
+        { from: "prod", to: "rollback", style: "broken", label: "if it fails" },
+        { from: "prod", to: "hotfix", style: "broken", label: "urgent fix", offset: -26 },
+        { from: "test", to: "missed", style: "broken", label: "forgotten" }
+      ],
+      notes: [
+        { kind: "pain", refs: [1, 2, 3], lane: "request", text: "Every change waits for a ticket, approvals and a DBA queue: several days, even for a small change. The DORA metric to watch is lead time for changes." },
+        { kind: "pain", refs: [4, 5], lane: "deploy", text: "Scripts are checked by eye and rolled back by hand. DORA's change failure rate and recovery time measure this." },
+        { kind: "pain", refs: [6, 7], lane: "fail", text: "Test and Production drift apart: a change is missed, or a hotfix never comes back." }
+      ]
+    },
+    {
+      title: "Example Co: suggested flow with Flyway",
+      subtitle: "Developers make each change once; the pipeline deploys the same scripts everywhere",
+      note: "Example data. All of it is a suggestion until the team confirms it.",
+      lanes: [
+        { id: "dev", label: "1. Development" },
+        { id: "pipe", label: "2. Automated pipeline", boxed: true },
+        { id: "env", label: "3. Environments" },
+        { id: "ops", label: "4. Operations" }
+      ],
+      nodes: [
+        { id: "change", lane: "dev", col: 0, shape: "manual", text: "Change your dev database", sub: "Your own copy, any tool" },
+        { id: "generate", lane: "dev", col: 1, shape: "step", owner: "flyway", text: "Generate migration and undo", sub: "Flyway Desktop, or the MCP server (preview)", fixes: [5] },
+        { id: "commit", lane: "dev", col: 2, shape: "manual", text: "Commit and open a pull request", sub: "Ticket key in the commit message", fixes: [1] },
+        { id: "review", lane: "pipe", col: 2, shape: "step", owner: "flyway", text: "Code review and change report", sub: "flyway check", fixes: [4], question: "B" },
+        { id: "deployTest", lane: "pipe", col: 3, shape: "step", owner: "flyway", text: "Deploy to Test", sub: "Drift check, migrate, snapshot", fixes: [3, 6] },
+        { id: "approve", lane: "pipe", col: 4, shape: "manual", owner: "yours", text: "Approval", sub: "Reads the report before Production", fixes: [2], question: "A", tag: "Suggested" },
+        { id: "deployProd", lane: "pipe", col: 5, shape: "step", owner: "flyway", text: "Deploy to Production", sub: "Same scripts; drift check first", fixes: [6, 7] },
+        { id: "testDb", lane: "env", col: 3, shape: "database", owner: "yours", text: "Test" },
+        { id: "history", lane: "env", col: 4, shape: "step", owner: "flyway", text: "Schema history and snapshots", sub: "Kept in each target database" },
+        { id: "prodDb", lane: "env", col: 5, shape: "database", owner: "yours", text: "Production" },
+        { id: "undo", lane: "ops", col: 3, shape: "manual", text: "Undo in Test", sub: "Runs the undo script Flyway wrote", fixes: [5] },
+        { id: "driftBack", lane: "ops", col: 5, shape: "manual", state: "broken", text: "Bring drift back", sub: "Hotfix captured into source control", fixes: [7], tag: "Suggested" }
+      ],
+      edges: [
+        { from: "change", to: "generate", label: "compare" },
+        { from: "generate", to: "commit" },
+        { from: "commit", to: "review" },
+        { from: "review", to: "commit", style: "broken", label: "fails: fix and push again" },
+        { from: "review", to: "deployTest" },
+        { from: "deployTest", to: "approve" },
+        { from: "approve", to: "deployProd" },
+        { from: "deployTest", to: "testDb" },
+        { from: "deployProd", to: "prodDb" },
+        { from: "testDb", to: "undo", style: "dashed", label: "if a change must be undone" },
+        { from: "prodDb", to: "driftBack", style: "broken", label: "drift found" }
+      ],
+      notes: [
+        { kind: "principle", text: "One set of versioned scripts, deployed in the same order everywhere. The pipeline runs Flyway; people approve." },
+        { kind: "value", title: "Value: lead time", refs: [1, 2, 3], text: "Today: several days (as stated). In a proof of value, measure DORA's lead time for changes before and after." },
+        { kind: "value", title: "Value: change failure rate", refs: [4, 6], text: "Code review and a change report before every deployment, and a drift check before each one." },
+        { kind: "value", title: "Value: recovery", refs: [5], text: "Undo scripts are written with each change and rehearsed in Test. In Production, the usual fix is a new migration." }
+      ]
+    }
+  ]
+};
+/* ===== DIAGRAM DATA END ===== */
+</script>
+
+<script>
+/* Renderer. Your AI assistant never edits below this line. */
+(function () {
+  "use strict";
+
+  const A = typeof ARCHITECTURE !== "undefined" ? ARCHITECTURE : null;
+  const NS = "http://www.w3.org/2000/svg";
+  const FONT = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
+  const W = 1600, M = 40, NOTES_W = 320, NOTES_GAP = 34;
+  const LABEL_H = 26, BAND = 46, BOTTOM_PAD = 28, LANE_GAP = 8, BOX_PAD = 10;
+  const NODE_GAP = 44, MAX_NODE_W = 240, MIN_NODE_H = 66;
+  const C = {
+    ink: "#262626", grey: "#6b6b6b", lane: "#7f7f7f", navy: "#1f3864",
+    manualFill: "#eef3fb", manualStroke: "#2f5597", dbFill: "#e9f4ea", dbStroke: "#3d7f41",
+    flyway: "#c00000", yours: "#3d7f41", problemFill: "#fde8e8", broken: "#c0392b",
+    pain: "#c62828", question: "#b8860b", noteFill: "#fff4c2", noteStroke: "#d6b656",
+    edge: "#333333", dashed: "#8a8a8a", boxFill: "#f5f6f8", boxStroke: "#a3a8b0"
+  };
+  const SHAPES = ["manual", "step", "system", "database", "decision"];
+  const EDGE_STYLES = {
+    normal: { color: C.edge, dash: null, width: 2 },
+    dashed: { color: C.dashed, dash: "7 5", width: 2 },
+    broken: { color: C.broken, dash: "7 5", width: 2 },
+    problem: { color: C.broken, dash: null, width: 2.4 }
+  };
+  const F = {
+    title: "600 15px " + FONT, sub: "13px " + FONT,
+    noteTitle: "700 13px " + FONT, note: "13px " + FONT,
+    pageTitle: "700 30px " + FONT, pageSub: "italic 17px " + FONT, pageNote: "italic 13px " + FONT
+  };
+  const checks = [];
+  const arr = (v) => (v === undefined || v === null || v === "" ? [] : Array.isArray(v) ? v : [v]);
+
+  const ctx = document.createElement("canvas").getContext("2d");
+  function measure(str, font) { ctx.font = font; return ctx.measureText(str).width; }
+  function wrap(str, font, maxW) {
+    if (!str) return [];
+    const words = String(str).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const next = line ? line + " " + word : word;
+      if (!line || measure(next, font) <= maxW) line = next;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, str, o) {
+    o = o || {};
+    const size = o.size || 13;
+    if (o.halo && str) {
+      // A white box behind the text, so lines passing underneath don't cross it.
+      const font = (o.italic ? "italic " : "") + (o.weight || 400) + " " + size + "px " + FONT;
+      const w = measure(String(str), font) + (o.spacing || 0) * String(str).length + 8;
+      const left = o.anchor === "middle" ? x - w / 2 : o.anchor === "end" ? x - w : x - 4;
+      el("rect", { x: left, y: y - size, width: w, height: size + 6, fill: o.haloFill || "#ffffff" }, parent);
+    }
+    const t = el("text", {
+      x: x, y: y, "font-family": FONT, "font-size": size, "font-weight": o.weight || 400,
+      "font-style": o.italic ? "italic" : null, fill: o.fill || C.ink, "text-anchor": o.anchor || "start",
+      "letter-spacing": o.spacing || null
+    }, parent);
+    t.textContent = str;
+    return t;
+  }
+
+  function nodeStyle(n) {
+    let fill = "#ffffff", stroke = C.ink, width = 2, dash = null;
+    if (n.shape === "manual") { fill = C.manualFill; stroke = C.manualStroke; width = 2.2; }
+    if (n.shape === "database") { fill = C.dbFill; stroke = C.dbStroke; width = 2.2; }
+    if (n.shape === "decision") { stroke = C.manualStroke; width = 2.2; }
+    if (n.shape === "system") { stroke = "#111111"; width = 3; }
+    if (n.owner === "flyway") { stroke = C.flyway; width = 3; if (n.shape !== "manual") fill = "#ffffff"; }
+    if (n.owner === "yours") { stroke = C.yours; width = 3; if (n.shape !== "manual") fill = "#ffffff"; }
+    if (n.state === "problem") { stroke = C.flyway; fill = C.problemFill; width = 2.6; }
+    if (n.state === "broken") { stroke = C.broken; fill = C.problemFill; width = 2.4; dash = "8 5"; }
+    return { fill: fill, stroke: stroke, width: width, dash: dash };
+  }
+
+  function inset(n) { return n.shape === "manual" ? Math.min(20, n.w * 0.09) : 0; }
+  function textWidth(n) {
+    if (n.shape === "decision") return n.w * 0.56;
+    if (n.shape === "manual") return n.w - 2 * inset(n) - 18;
+    return n.w - 22;
+  }
+  function sideX(n, side, y) {
+    if (n.shape === "decision") {
+      const half = (n.w / 2) * Math.max(0, 1 - Math.abs(y - n.cy) / (n.h / 2));
+      return side === "left" ? n.cx - half : n.cx + half;
+    }
+    if (n.shape === "manual") {
+      const i = inset(n) * (1 - (y - n.y) / n.h);
+      return side === "left" ? n.x + i : n.x + n.w - i;
+    }
+    return side === "left" ? n.x : n.x + n.w;
+  }
+
+  function drawShape(g, n, s) {
+    const a = { fill: s.fill, stroke: s.stroke, "stroke-width": s.width, "stroke-dasharray": s.dash, "stroke-linejoin": "round" };
+    const x = n.x, y = n.y, w = n.w, h = n.h;
+    if (n.shape === "manual") {
+      const i = inset(n);
+      el("polygon", Object.assign({ points: [x + i, y, x + w - i, y, x + w, y + h, x, y + h].join(" ") }, a), g);
+    } else if (n.shape === "database") {
+      const ry = 9;
+      el("path", Object.assign({ d: "M" + x + " " + (y + ry) + " a" + w / 2 + " " + ry + " 0 0 1 " + w + " 0 v" + (h - 2 * ry) + " a" + w / 2 + " " + ry + " 0 0 1 " + -w + " 0 z" }, a), g);
+      el("path", { d: "M" + x + " " + (y + ry) + " a" + w / 2 + " " + ry + " 0 0 0 " + w + " 0", fill: "none", stroke: s.stroke, "stroke-width": s.width, "stroke-dasharray": s.dash }, g);
+    } else if (n.shape === "decision") {
+      el("polygon", Object.assign({ points: [x + w / 2, y, x + w, y + h / 2, x + w / 2, y + h, x, y + h / 2].join(" ") }, a), g);
+    } else {
+      el("rect", Object.assign({ x: x, y: y, width: w, height: h, rx: 12, ry: 12 }, a), g);
+    }
+  }
+
+  function dot(g, cx, cy, label, color, r) {
+    r = r || 13;
+    el("circle", { cx: cx, cy: cy, r: r, fill: color, stroke: "#ffffff", "stroke-width": 2 }, g);
+    txt(g, cx, cy + 4.5, String(label), { size: r > 11 ? 13 : 11, weight: 700, fill: "#ffffff", anchor: "middle" });
+  }
+
+  function renderPage(page, pi, ctxAll) {
+    const where = "Page " + (pi + 1) + (page.title ? " (" + page.title + ")" : "");
+    const lanes = arr(page.lanes), nodes = arr(page.nodes), edges = arr(page.edges), notes = arr(page.notes);
+    if (!lanes.length) checks.push(where + ": no lanes.");
+    const laneById = {};
+    lanes.forEach((l, i) => { l._i = i; laneById[l.id] = l; });
+    const nodeById = {};
+    nodes.forEach((n) => {
+      if (nodeById[n.id]) checks.push(where + ': two nodes have the id "' + n.id + '".');
+      nodeById[n.id] = n;
+      if (!laneById[n.lane]) { checks.push(where + ': node "' + n.id + '" names lane "' + n.lane + '", which isn\'t in lanes.'); n.lane = lanes.length ? lanes[0].id : null; }
+      if (SHAPES.indexOf(n.shape || "step") < 0) checks.push(where + ': node "' + n.id + '" has unknown shape "' + n.shape + '".');
+      n.shape = SHAPES.indexOf(n.shape) >= 0 ? n.shape : "step";
+      n.col = Number(n.col) || 0; n.row = Number(n.row) || 0; n.span = Math.max(1, Number(n.span) || 1);
+      arr(n.pain).forEach((p) => { if (!ctxAll.painNs.has(Number(p))) checks.push(where + ': node "' + n.id + '" has pain ' + p + ", which isn't in pains."); });
+      arr(n.fixes).forEach((p) => { if (!ctxAll.painNs.has(Number(p))) checks.push(where + ': node "' + n.id + '" fixes pain ' + p + ", which isn't in pains."); else ctxAll.fixed.add(Number(p)); });
+      arr(n.question).forEach((q) => { if (!ctxAll.questionIds.has(String(q))) checks.push(where + ': node "' + n.id + '" has question ' + q + ", which isn't in questions."); else ctxAll.placedQ.add(String(q)); });
+    });
+
+    const hasNotes = notes.length > 0;
+    const diagramW = hasNotes ? W - 2 * M - NOTES_W - NOTES_GAP : W - 2 * M;
+    const x0 = M;
+    const ncols = Math.max(1, ...nodes.map((n) => n.col + n.span));
+    const colW = diagramW / ncols;
+
+    // Overlap check
+    nodes.forEach((a, i) => nodes.slice(i + 1).forEach((b) => {
+      if (a.lane === b.lane && a.row === b.row && a.col < b.col + b.span && b.col < a.col + a.span)
+        checks.push(where + ': nodes "' + a.id + '" and "' + b.id + '" overlap (same lane, row and column).');
+    }));
+
+    // Size nodes
+    nodes.forEach((n) => {
+      n.w = Math.min(colW * n.span - NODE_GAP, MAX_NODE_W + (n.span - 1) * colW);
+      const tw = textWidth(n);
+      n.titleLines = wrap(n.text || n.id, F.title, tw);
+      n.subLines = wrap(n.sub, F.sub, tw);
+      n.contentH = n.titleLines.length * 19 + (n.subLines.length ? 4 + n.subLines.length * 16 : 0);
+      let h = n.contentH + 26;
+      if (n.shape === "database") h += 18;
+      if (n.shape === "decision") h = Math.max(96, n.contentH * 2 + 20);
+      n.h = Math.max(MIN_NODE_H, h);
+    });
+
+    // Header
+    const header = {
+      title: wrap(page.title, F.pageTitle, W - 2 * M),
+      sub: wrap(page.subtitle, F.pageSub, W - 2 * M),
+      note: wrap(page.note, F.pageNote, W - 2 * M)
+    };
+    let y = 22;
+    header.titleY = header.title.map(() => (y += 36));
+    y += 2;
+    header.subY = header.sub.map(() => (y += 24));
+    y += header.note.length ? 4 : 0;
+    header.noteY = header.note.map(() => (y += 18));
+    const top = y + 30;
+
+    // Rows and lanes
+    const rows = [];
+    y = top;
+    lanes.forEach((l) => {
+      const laneNodes = nodes.filter((n) => n.lane === l.id);
+      const nrows = Math.max(Number(l.rows) || 1, ...laneNodes.map((n) => n.row + 1));
+      if (l.boxed) y += BOX_PAD;
+      l.top = y;
+      y += LABEL_H;
+      l.rows = [];
+      for (let r = 0; r < nrows; r++) {
+        const rowNodes = laneNodes.filter((n) => n.row === r);
+        const rowH = Math.max(MIN_NODE_H, ...rowNodes.map((n) => n.h));
+        const row = { lane: l, top: y, nodesTop: y + BAND, nodesBottom: y + BAND + rowH };
+        row.bottom = row.nodesBottom + BOTTOM_PAD;
+        row.index = rows.length;
+        rows.push(row);
+        l.rows.push(row);
+        rowNodes.forEach((n) => {
+          n.r = row.index;
+          n.y = row.nodesTop;
+          n.x = x0 + colW * (n.col + n.span / 2) - n.w / 2;
+          n.cx = n.x + n.w / 2;
+          n.cy = n.y + n.h / 2;
+        });
+        y = row.bottom;
+      }
+      l.bottom = y;
+      if (l.boxed) y += BOX_PAD;
+      y += LANE_GAP;
+    });
+    const diagramBottom = y;
+
+    // Notes layout
+    const notesX = W - M - NOTES_W;
+    let ny = top;
+    notes.forEach((note) => {
+      const title = note.title || { pain: "Pain", value: "Value", principle: "Design principle", question: "Open question" }[note.kind] || "Note";
+      const refs = arr(note.refs);
+      const refsW = refs.length ? refs.length * 26 + 6 : 0;
+      note._title = wrap(title, F.noteTitle, NOTES_W - 28 - refsW);
+      note._lines = wrap(note.text, F.note, NOTES_W - 28);
+      note._h = 14 + note._title.length * 17 + 4 + note._lines.length * 18 + 10;
+      if (note.lane && laneById[note.lane]) ny = Math.max(ny, laneById[note.lane].top);
+      else if (note.lane) checks.push(where + ': a note names lane "' + note.lane + '", which isn\'t in lanes.');
+      note._y = ny;
+      ny += note._h + 14;
+    });
+
+    const H = Math.ceil(Math.max(diagramBottom, ny) + 56);
+    const svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "font-family": FONT });
+    el("rect", { x: 0, y: 0, width: W, height: H, fill: "#ffffff" }, svg);
+
+    // Arrowheads
+    const defs = el("defs", {}, svg);
+    Object.keys(EDGE_STYLES).forEach((k) => {
+      const m = el("marker", { id: "p" + pi + "-arrow-" + k, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 10, markerHeight: 10, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M0,0 L10,5 L0,10 z", fill: EDGE_STYLES[k].color }, m);
+    });
+
+    // Header text
+    header.title.forEach((line, i) => txt(svg, M, header.titleY[i], line, { size: 30, weight: 700, fill: C.navy }));
+    header.sub.forEach((line, i) => txt(svg, M, header.subY[i], line, { size: 17, italic: true, fill: C.grey }));
+    header.note.forEach((line, i) => txt(svg, M, header.noteY[i], line, { size: 13, italic: true, fill: C.grey }));
+
+    // Boxed lanes
+    lanes.forEach((l) => {
+      if (!l.boxed) return;
+      el("rect", { x: x0 - 16, y: l.top - BOX_PAD + 2, width: diagramW + 32, height: l.bottom - l.top + 2 * BOX_PAD - 4, rx: 10, fill: C.boxFill, stroke: C.boxStroke, "stroke-width": 1.4, "stroke-dasharray": "6 4" }, svg);
+    });
+
+    // Edges
+    const gEdges = el("g", {}, svg);
+    const labelLayer = [];
+    const pairKey = (a, b) => a + "\u0000" + b;
+    const edgeSet = new Set(edges.map((e) => pairKey(e.from, e.to)));
+    edges.forEach((e) => {
+      const S = nodeById[e.from], T = nodeById[e.to];
+      if (!S || !T) { checks.push(where + ": an edge joins \"" + e.from + "\" to \"" + e.to + "\", and one of them isn't a node."); return; }
+      const style = EDGE_STYLES[e.style || "normal"] || EDGE_STYLES.normal;
+      if (!EDGE_STYLES[e.style || "normal"]) checks.push(where + ': edge ' + e.from + " to " + e.to + ' has unknown style "' + e.style + '".');
+      let off = Number(e.offset) || 0;
+      if (!e.offset && edgeSet.has(pairKey(e.to, e.from))) off = e.from < e.to ? -12 : 12;
+      const pts = route(e, S, T, rows, nodes, off);
+      if (!pts) return;
+      // Pull the tip back slightly so the node's outline doesn't hide it.
+      const a = pts[pts.length - 2], b = pts[pts.length - 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      b[0] -= ((b[0] - a[0]) / len) * 2; b[1] -= ((b[1] - a[1]) / len) * 2;
+      el("path", {
+        d: pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" "),
+        fill: "none", stroke: style.color, "stroke-width": style.width, "stroke-dasharray": style.dash,
+        "stroke-linejoin": "round", "marker-end": "url(#p" + pi + "-arrow-" + (e.style && EDGE_STYLES[e.style] ? e.style : "normal") + ")"
+      }, gEdges);
+      if (e.label) labelLayer.push({ pts: pts, label: e.label, color: style === EDGE_STYLES.normal ? C.grey : style.color });
+    });
+
+    // Lane labels (over the edges, with a halo)
+    lanes.forEach((l) => {
+      txt(svg, x0 - (l.boxed ? 4 : 0), l.top + 17, String(l.label || l.id).toUpperCase(), { size: 13, weight: 700, fill: C.lane, spacing: 0.4, halo: !l.boxed });
+    });
+
+    // Nodes
+    const gNodes = el("g", {}, svg);
+    nodes.forEach((n) => {
+      if (n.y === undefined) return;
+      const s = nodeStyle(n);
+      drawShape(gNodes, n, s);
+      let ty = n.y + (n.h - n.contentH) / 2 + (n.shape === "database" ? 7 : 0);
+      n.titleLines.forEach((line, i) => txt(gNodes, n.cx, ty + 15 + i * 19, line, { size: 15, weight: 600, anchor: "middle", fill: C.ink }));
+      ty += n.titleLines.length * 19 + 4;
+      n.subLines.forEach((line, i) => txt(gNodes, n.cx, ty + 12 + i * 16, line, { size: 13, anchor: "middle", fill: "#555555" }));
+      // Markers and tags
+      const i0 = inset(n);
+      const pains = arr(n.pain), qs = arr(n.question), fixes = arr(n.fixes);
+      const rightX = n.x + n.w - i0, leftX = n.x + i0;
+      pains.forEach((p, i) => dot(gNodes, rightX - 2 - i * 29, n.y - 1, p, C.pain));
+      qs.forEach((q, i) => dot(gNodes, leftX + 2 + i * 29, n.y - 1, q, C.question));
+      const fixesX = rightX - (pains.length ? pains.length * 29 + 6 : 0);
+      if (n.tag && fixes.length) {
+        // One right-aligned line, so the two can't overlap on a narrow box.
+        const t = txt(gNodes, fixesX, n.y - 22, "", { size: 13, italic: true, fill: C.grey, anchor: "end" });
+        el("tspan", {}, t).textContent = n.tag + "   ";
+        el("tspan", { fill: C.flyway, "font-weight": 700 }, t).textContent = "Fixes " + fixes.join(", ");
+      } else if (fixes.length) {
+        txt(gNodes, fixesX, n.y - 22, "Fixes " + fixes.join(", "), { size: 13, weight: 700, italic: true, fill: C.flyway, anchor: "end" });
+      } else if (n.tag) {
+        txt(gNodes, leftX + (qs.length ? qs.length * 29 + 8 : 0), n.y - 22, n.tag, { size: 13, italic: true, fill: C.grey });
+      }
+    });
+
+    // Edge labels on top
+    labelLayer.forEach((L) => {
+      let best = 0, bestLen = -1;
+      for (let i = 0; i < L.pts.length - 1; i++) {
+        const len = Math.hypot(L.pts[i + 1][0] - L.pts[i][0], L.pts[i + 1][1] - L.pts[i][1]);
+        if (len > bestLen) { bestLen = len; best = i; }
+      }
+      const p = L.pts[best], q = L.pts[best + 1];
+      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      const inBox = lanes.some((l) => l.boxed && my >= l.top - BOX_PAD && my <= l.bottom + BOX_PAD);
+      const haloFill = inBox ? C.boxFill : "#ffffff";
+      const lw = measure(L.label, "italic 400 13px " + FONT) + 8;
+      const right = x0 + diagramW + 12;
+      if (Math.abs(p[1] - q[1]) < 1) {
+        // Centred above the line, kept inside the drawing area.
+        const cx = Math.min(Math.max(mx, x0 + lw / 2), right - lw / 2);
+        txt(svg, cx, my - 7, L.label, { size: 13, italic: true, fill: L.color, anchor: "middle", halo: true, haloFill: haloFill });
+      } else if (mx + 9 + lw > right) {
+        txt(svg, mx - 9, my + 4, L.label, { size: 13, italic: true, fill: L.color, anchor: "end", halo: true, haloFill: haloFill });
+      } else {
+        txt(svg, mx + 9, my + 4, L.label, { size: 13, italic: true, fill: L.color, halo: true, haloFill: haloFill });
+      }
+    });
+
+    // Notes
+    notes.forEach((note) => {
+      const g = el("g", {}, svg);
+      el("rect", { x: notesX, y: note._y, width: NOTES_W, height: note._h, rx: 4, fill: C.noteFill, stroke: C.noteStroke, "stroke-width": 1.4 }, g);
+      let yy = note._y + 14 + 13;
+      note._title.forEach((line, i) => txt(g, notesX + 14, yy + i * 17, line, { size: 13, weight: 700, fill: "#3a3000" }));
+      const refColor = note.kind === "question" ? C.question : C.pain;
+      arr(note.refs).forEach((r, i, all) => dot(g, notesX + NOTES_W - 16 - (all.length - 1 - i) * 26, note._y + 18, r, refColor, 11));
+      yy += note._title.length * 17 + 4;
+      note._lines.forEach((line, i) => txt(g, notesX + 14, yy + i * 18, line, { size: 13, fill: "#3a3a3a" }));
+    });
+
+    // Legend
+    txt(svg, M, H - 22, legend(nodes, edges, notes), { size: 13, fill: C.grey });
+    return { svg: svg, H: H };
+  }
+
+  function blocked(S, T, nodes) {
+    const lo = Math.min(S.cx, T.cx), hi = Math.max(S.cx, T.cx);
+    return nodes.some((n) => n !== S && n !== T && n.r === S.r && n.cx > lo && n.cx < hi);
+  }
+
+  function route(e, S, T, rows, nodes, off) {
+    let r = e.route || "auto";
+    const sameRow = S.r === T.r, sameCol = Math.abs(S.cx - T.cx) < 1;
+    if (r === "auto") r = sameRow ? (blocked(S, T, nodes) ? "over" : "straight") : sameCol ? "straight" : "elbow";
+    if (r === "straight" && !sameRow && !sameCol) r = "elbow";
+    if (r === "straight" && sameRow) {
+      const yy = rows[S.r].nodesTop + Math.min(S.h, T.h) / 2 + off;
+      return T.cx > S.cx ? [[sideX(S, "right", yy), yy], [sideX(T, "left", yy), yy]] : [[sideX(S, "left", yy), yy], [sideX(T, "right", yy), yy]];
+    }
+    if (r === "straight") {
+      const xx = S.cx + off;
+      return T.r > S.r ? [[xx, S.y + S.h], [xx, T.y]] : [[xx, S.y], [xx, T.y + T.h]];
+    }
+    if (r === "over") {
+      const yc = rows[Math.min(S.r, T.r)].nodesTop - 14;
+      return [[S.cx + off, S.y], [S.cx + off, yc], [T.cx + off, yc], [T.cx + off, T.y]];
+    }
+    if (r === "under") {
+      const yc = rows[Math.max(S.r, T.r)].nodesBottom + 14;
+      return [[S.cx + off, S.y + S.h], [S.cx + off, yc], [T.cx + off, yc], [T.cx + off, T.y + T.h]];
+    }
+    if (r === "side") {
+      const yy = S.cy + off, dir = T.cx > S.cx ? "right" : "left";
+      return [[sideX(S, dir, yy), yy], [T.cx, yy], [T.cx, T.r > S.r ? T.y : T.y + T.h]];
+    }
+    if (r === "elbow") {
+      if (T.r > S.r) {
+        const yc = rows[T.r].nodesTop - 14;
+        return [[S.cx + off, S.y + S.h], [S.cx + off, yc], [T.cx, yc], [T.cx, T.y]];
+      }
+      const yc = rows[S.r].nodesTop - 14;
+      return [[S.cx + off, S.y], [S.cx + off, yc], [T.cx, yc], [T.cx, T.y + T.h]];
+    }
+    checks.push('An edge from "' + e.from + '" to "' + e.to + '" has unknown route "' + e.route + '".');
+    return null;
+  }
+
+  function legend(nodes, edges, notes) {
+    const has = (f) => nodes.some(f);
+    const org = (A && A.organisation) || "yours";
+    const parts = [];
+    if (has((n) => n.shape === "manual")) parts.push("slanted = manual step");
+    if (has((n) => n.shape === "step" || n.shape === "system")) parts.push("rounded = automated or system step");
+    if (has((n) => n.shape === "database")) parts.push("cylinder = database or environment");
+    if (has((n) => n.shape === "decision")) parts.push("diamond = decision");
+    if (has((n) => n.owner === "flyway")) parts.push("red outline = Flyway");
+    if (has((n) => n.owner === "yours")) parts.push("green outline = " + org);
+    if (has((n) => n.state === "problem")) parts.push("pink = where it hurts");
+    if (has((n) => n.state === "broken") || edges.some((e) => e.style === "broken")) parts.push("dashed red = broken or drift path");
+    if (has((n) => arr(n.pain).length) || notes.some((x) => x.kind === "pain")) parts.push("red number = pain");
+    if (has((n) => arr(n.question).length)) parts.push("amber letter = open question");
+    if (has((n) => arr(n.fixes).length)) parts.push("Fixes N = the pain it addresses");
+    return parts.length ? "Shapes: " + parts.join("  |  ") : "";
+  }
+
+  function download(name, blob) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function slug(s, i) { return ((s || "page") .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "page") + "-" + (i + 1); }
+
+  function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+  function renderRegister(main, ctxAll) {
+    const pains = arr(A.pains), questions = arr(A.questions);
+    if (!pains.length && !questions.length) return;
+    const fixedBy = {}, askedAt = {};
+    arr(A.pages).forEach((p) => arr(p.nodes).forEach((n) => {
+      arr(n.fixes).forEach((f) => { (fixedBy[f] = fixedBy[f] || []).push(n.text || n.id); });
+      arr(n.question).forEach((q) => { (askedAt[q] = askedAt[q] || []).push(n.text || n.id); });
+    }));
+    let html = '<h2>Pains and open questions</h2><p>Numbers and letters match the diagrams. Figures are as the team stated them.</p>';
+    if (pains.length) {
+      html += "<h3>Pains</h3><table><tr><th>#</th><th>Pain</th><th>Source</th><th>Addressed by</th></tr>";
+      pains.forEach((p) => {
+        html += '<tr><td><span class="dot pain">' + esc(p.n) + "</span></td><td>" + esc(p.text) + "</td><td>" + esc(p.source || "") + "</td><td>" + esc((fixedBy[p.n] || []).join("; ") || "Not yet") + "</td></tr>";
+      });
+      html += "</table>";
+    }
+    if (questions.length) {
+      html += "<h3>Open questions</h3><table><tr><th></th><th>Question</th><th>Who can answer</th><th>Where</th></tr>";
+      questions.forEach((q) => {
+        html += '<tr><td><span class="dot question">' + esc(q.id) + "</span></td><td>" + esc(q.text) + "</td><td>" + esc(q.who || "") + "</td><td>" + esc((askedAt[q.id] || []).join("; ")) + "</td></tr>";
+      });
+      html += "</table>";
+    }
+    const sec = document.createElement("section");
+    sec.className = "register";
+    sec.innerHTML = html;
+    main.appendChild(sec);
+  }
+
+  function run() {
+    const main = document.getElementById("pages");
+    const box = document.getElementById("checks");
+    if (!A) { checks.push("No ARCHITECTURE data found between the DIAGRAM DATA markers."); }
+    else {
+      document.title = A.title || "Architecture diagrams";
+      document.getElementById("doc-title").textContent = A.title || "Architecture diagrams";
+      const ctxAll = {
+        painNs: new Set(arr(A.pains).map((p) => Number(p.n))),
+        questionIds: new Set(arr(A.questions).map((q) => String(q.id))),
+        fixed: new Set(), placedQ: new Set()
+      };
+      arr(A.pages).forEach((page, i) => {
+        let out;
+        try { out = renderPage(page, i, ctxAll); }
+        catch (err) { checks.push("Page " + (i + 1) + " couldn't be drawn: " + err.message); return; }
+        const sec = document.createElement("section");
+        sec.className = "page"; sec.id = "page-" + (i + 1);
+        const tools = document.createElement("div");
+        tools.className = "page-tools";
+        tools.innerHTML = "<span>Page " + (i + 1) + "</span>";
+        const bSvg = document.createElement("button"); bSvg.type = "button"; bSvg.textContent = "Save SVG";
+        const bPng = document.createElement("button"); bPng.type = "button"; bPng.textContent = "Save PNG";
+        const name = slug(page.title, i);
+        bSvg.onclick = () => download(name + ".svg", new Blob([new XMLSerializer().serializeToString(out.svg)], { type: "image/svg+xml" }));
+        bPng.onclick = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = W * 2; c.height = out.H * 2;
+            const g = c.getContext("2d");
+            g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+            g.drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob((b) => download(name + ".png", b));
+          };
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(out.svg));
+        };
+        tools.appendChild(bSvg); tools.appendChild(bPng);
+        sec.appendChild(tools); sec.appendChild(out.svg);
+        main.appendChild(sec);
+      });
+      const fixesUsed = ctxAll.fixed.size > 0;
+      if (fixesUsed) arr(A.pains).forEach((p) => { if (!ctxAll.fixed.has(Number(p.n))) checks.push("Pain " + p.n + " isn't addressed by any node's fixes. Address it, or say in a note why not."); });
+      arr(A.questions).forEach((q) => { if (!ctxAll.placedQ.has(String(q.id))) checks.push("Open question " + q.id + " isn't placed on any node."); });
+      renderRegister(main, ctxAll);
+    }
+    if (checks.length) {
+      box.style.display = "block";
+      box.innerHTML = "<h2>Checks</h2><ul>" + checks.map((c) => "<li>" + esc(c) + "</li>").join("") + "</ul>";
+      checks.forEach((c) => console.warn("Diagram check: " + c));
+    }
+    document.body.setAttribute("data-checks", String(checks.length));
+  }
+
+  run();
+})();
+</script>
+</body>
+</html>

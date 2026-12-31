@@ -20,6 +20,7 @@ If you're in the middle of a phase, carry on from the last unanswered question. 
 | desktop | `phases/desktop.md` |
 | pipeline | `phases/10-pipeline.md` |
 | new project | `phases/add-project.md` |
+| architecture, architectural design, diagram | `phases/architecture.md`, which comes back to the `Next:` file when it's done |
 | end | `phases/11-wrap-up.md` |
 
 Other replies they may use: `done` (they ran what you gave them), `back`, `skip`, `more` (fuller detail).
@@ -56,5 +57,7 @@ When the current project is in a subfolder: run every Flyway command from the to
 | Workflows | `09-workflows.md` | same | same | same |
 | Pipeline | `10-pipeline.md` | same | same | same |
 | Wrap-up | `11-wrap-up.md` | same | same | same |
+
+Optional: the welcome offers architectural design first (`architecture.md`), and the user can ask for it at any time. It draws their delivery process today and with Flyway into `Documentation/architecture/`, then returns to the phase it interrupted.
 
 Someone who already has a Flyway project goes from `02-check-flyway.md` to `existing-project.md`, then `10-pipeline.md`. The pipeline phase continues in `10-pipeline-build.md`; `10-pipeline.md` sends you there.
